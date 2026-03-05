@@ -543,7 +543,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-24: Handle Mastodon reblogs (boosts)
+- [x] TASK-24: Handle Mastodon reblogs (boosts)
 
   **Complexity:** Low
   **File:** `src/lib/mastodon-transform.ts`, `src/components/PostCard.tsx`
