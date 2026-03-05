@@ -681,7 +681,7 @@ Jake manually tests. Then we proceed to auth.
 
 ---
 
-- [ ] TASK-31: Implement Mastodon OAuth — token exchange
+- [x] TASK-31: Implement Mastodon OAuth — token exchange
 
   **Complexity:** Medium-High
   **Files:** `src/lib/auth.ts` and possibly `functions/api/oauth-token.ts`
