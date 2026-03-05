@@ -1,7 +1,7 @@
 // Like Chorus state management utilities
 // Manages the 18-member grid of users who have recently interacted with the authenticated user
+// Phase 0: AT Proto fetch removed. Pure state management kept.
 
-import type { Agent } from '@atproto/api';
 import type { ChorusMember, ChorusInteractionType } from '../types';
 
 /**
@@ -182,8 +182,7 @@ export const CHORUS_NOTIFICATION_REASONS = [
 export type ChorusNotificationReason = (typeof CHORUS_NOTIFICATION_REASONS)[number];
 
 /**
- * Notification from the ATProto API
- * Simplified type for chorus processing
+ * Notification for chorus processing (protocol-agnostic)
  */
 export interface ChorusNotification {
   uri: string;
@@ -205,48 +204,6 @@ export interface ChorusNotification {
 export interface FetchNotificationsResult {
   notifications: ChorusNotification[];
   cursor?: string;
-}
-
-/**
- * Fetches notifications from the ATProto API via the agent
- * Returns notifications that can be processed to populate the chorus
- *
- * @param agent - The authenticated ATProto agent
- * @param limit - Maximum number of notifications to fetch (default: 50)
- * @param cursor - Pagination cursor for fetching more notifications
- */
-export async function fetchNotificationsForChorus(
-  agent: Agent,
-  limit: number = 50,
-  cursor?: string
-): Promise<FetchNotificationsResult> {
-  const response = await agent.listNotifications({
-    limit,
-    cursor,
-    // Filter to only include notification types relevant to the chorus
-    reasons: [...CHORUS_NOTIFICATION_REASONS],
-  });
-
-  const notifications: ChorusNotification[] = response.data.notifications.map(
-    (notif) => ({
-      uri: notif.uri,
-      cid: notif.cid,
-      author: {
-        did: notif.author.did,
-        handle: notif.author.handle,
-        displayName: notif.author.displayName,
-        avatar: notif.author.avatar,
-      },
-      reason: notif.reason,
-      isRead: notif.isRead,
-      indexedAt: notif.indexedAt,
-    })
-  );
-
-  return {
-    notifications,
-    cursor: response.data.cursor,
-  };
 }
 
 /**
@@ -275,9 +232,6 @@ function mapReasonToInteractionType(reason: string): ChorusInteractionType | und
  * Extracts unique ChorusMember objects from notifications
  * Dedupes by DID and returns members in order of most recent notification first
  * Captures the interaction type (like/follow/repost/etc) for avatar color-coding
- *
- * @param notifications - Array of notifications from fetchNotificationsForChorus
- * @returns Array of unique ChorusMember objects, most recent first
  */
 export function extractMembersFromNotifications(
   notifications: ChorusNotification[]
@@ -285,12 +239,9 @@ export function extractMembersFromNotifications(
   const seenDids = new Set<string>();
   const members: ChorusMember[] = [];
 
-  // Notifications are typically returned in reverse-chronological order (newest first)
-  // We iterate through them and add unique members while preserving that order
   for (const notification of notifications) {
     const { did, handle, displayName, avatar } = notification.author;
 
-    // Skip if we've already seen this DID
     if (seenDids.has(did)) {
       continue;
     }
@@ -311,49 +262,11 @@ export function extractMembersFromNotifications(
 
 /**
  * Populates the chorus state from a list of notifications
- * - Extracts unique users from notifications (deduped by DID)
- * - Adds them to the chorus (most recent first)
- * - Respects the 18-member limit
- *
- * @param state - Current chorus state
- * @param notifications - Array of notifications to process
- * @returns New chorus state with members populated
  */
 export function populateChorusFromNotifications(
   state: ChorusState,
   notifications: ChorusNotification[]
 ): ChorusState {
-  // Extract unique members from notifications
   const newMembers = extractMembersFromNotifications(notifications);
-
-  // Add all new members to the chorus
-  // The addMembersToChorus function handles deduplication and the 18-member limit
   return addMembersToChorus(state, newMembers);
 }
-
-/**
- * Convenience function that fetches notifications and populates the chorus in one call
- * This is the main entry point for refreshing the chorus
- *
- * @param agent - The authenticated ATProto agent
- * @param state - Current chorus state
- * @param limit - Maximum number of notifications to fetch (default: 50)
- * @returns Promise resolving to new chorus state and pagination cursor
- */
-export async function refreshChorusFromNotifications(
-  agent: Agent,
-  state: ChorusState,
-  limit: number = 50
-): Promise<{ state: ChorusState; cursor?: string }> {
-  // Fetch notifications
-  const { notifications, cursor } = await fetchNotificationsForChorus(agent, limit);
-
-  // Populate chorus from notifications
-  const newState = populateChorusFromNotifications(state, notifications);
-
-  return {
-    state: newState,
-    cursor,
-  };
-}
-

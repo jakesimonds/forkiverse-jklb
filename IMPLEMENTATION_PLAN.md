@@ -188,7 +188,7 @@ Aggressive removal of everything AT Protocol-specific. Leave broken imports — 
 
 ---
 
-- [ ] TASK-07: Gut remaining AT Proto-dependent files
+- [x] TASK-07: Gut remaining AT Proto-dependent files
 
   **Complexity:** Low-Medium
   **Files:** Multiple

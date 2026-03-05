@@ -10,15 +10,6 @@
 import { STORAGE_KEYS } from '../types';
 import { TEST_NOTIFICATIONS } from './flags';
 
-let testFixtures: typeof import('./test-fixtures') | null = null;
-if (import.meta.env.DEV) {
-  try {
-    testFixtures = await import('./test-fixtures');
-  } catch {
-    // test-fixtures.ts is gitignored — test notifications won't have data
-  }
-}
-
 /**
  * Get the timestamp when user last viewed notifications
  * Returns null if never viewed (all notifications are "new")
@@ -91,71 +82,11 @@ interface FakeNotification {
 
 /**
  * Generate fake notifications for testing
- * Returns 6 fake notifications with recent timestamps (appear as "new")
- * Each has a different type to test all notification variants (like, repost, follow, reply, quote, mention)
+ * Phase 0: AT Proto test fixtures removed. Returns empty.
+ * Real Mastodon notifications added in Phase 7 (TASK-43).
  */
 function generateFakeNotifications(): FakeNotification[] {
-  if (!testFixtures) return [];
-
-  const now = Date.now();
-  const { TEST_ACTORS, JAKE_POST_1, JAKE_POST_2, JAKE_MARGIN_QUESTION, MARGIN_REPLY_URI, REAL_QUOTE_URI } = testFixtures;
-
-  const notifications: FakeNotification[] = [
-    {
-      uri: `at://${TEST_ACTORS[0].did}/app.bsky.feed.like/phantom0`,
-      cid: 'phantomcid0',
-      author: TEST_ACTORS[0],
-      reason: 'like',
-      reasonSubject: JAKE_POST_1,
-      isRead: false,
-      indexedAt: new Date(now - 0 * 60000).toISOString(),
-    },
-    {
-      uri: `at://${TEST_ACTORS[1].did}/app.bsky.feed.repost/phantom1`,
-      cid: 'phantomcid1',
-      author: TEST_ACTORS[1],
-      reason: 'repost',
-      reasonSubject: JAKE_POST_2,
-      isRead: false,
-      indexedAt: new Date(now - 1 * 60000).toISOString(),
-    },
-    {
-      uri: `at://${TEST_ACTORS[2].did}/app.bsky.graph.follow/phantom2`,
-      cid: 'phantomcid2',
-      author: TEST_ACTORS[2],
-      reason: 'follow',
-      isRead: false,
-      indexedAt: new Date(now - 2 * 60000).toISOString(),
-    },
-    {
-      uri: MARGIN_REPLY_URI,
-      cid: 'phantomcid3',
-      author: TEST_ACTORS[6],
-      reason: 'reply',
-      reasonSubject: JAKE_MARGIN_QUESTION,
-      isRead: false,
-      indexedAt: new Date(now - 3 * 60000).toISOString(),
-    },
-    {
-      uri: REAL_QUOTE_URI,
-      cid: 'phantomcid4',
-      author: TEST_ACTORS[3],
-      reason: 'quote',
-      reasonSubject: JAKE_POST_2,
-      isRead: false,
-      indexedAt: new Date(now - 4 * 60000).toISOString(),
-    },
-    {
-      uri: `at://${TEST_ACTORS[5].did}/app.bsky.feed.post/3mfkfemdxnc2m`,
-      cid: 'phantomcid5',
-      author: TEST_ACTORS[5],
-      reason: 'mention',
-      isRead: false,
-      indexedAt: new Date(now - 5 * 60000).toISOString(),
-    },
-  ];
-
-  return notifications;
+  return [];
 }
 
 /**
