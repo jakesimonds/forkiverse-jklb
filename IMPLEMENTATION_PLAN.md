@@ -414,7 +414,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-16: Collect fixture data from The Forkiverse
+- [x] TASK-16: Collect fixture data from The Forkiverse
 
   **Complexity:** Medium
   **File:** `scripts/collect-fixtures.ts` → outputs `src/lib/mastodon-fixtures.json`
