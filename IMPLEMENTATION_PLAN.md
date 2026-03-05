@@ -259,7 +259,7 @@ Aggressive removal of everything AT Protocol-specific. Leave broken imports — 
 
 ---
 
-- [ ] TASK-10: Remove `@dasl/tiles` and TileFrame component
+- [x] TASK-10: Remove `@dasl/tiles` and TileFrame component
 
   **Complexity:** Trivial
   **Files:** `src/components/TileFrame.tsx`, `src/lib/tiles.ts`, `src/dasl-tiles.d.ts`

@@ -23,7 +23,6 @@ import {
   FullscreenMedia,
   PostCard,
   PDSEventCard,
-  TileFrame,
   ScrollThread,
   PerimeterCell,
   UserWidget,
@@ -786,19 +785,11 @@ export function AppLayout({
                   isFocusedOnQuote={isFocusedOnQuote}
                 />
               ) : currentPDSRecord ? (
-                currentPDSRecord.record.collection === 'ing.dasl.masl' ? (
-                  <TileFrame
-                    record={currentPDSRecord.record}
-                    handle={currentPDSRecord.authorHandle}
-                    isFocused={true}
-                  />
-                ) : (
-                  <PDSEventCard
-                    record={currentPDSRecord.record}
-                    handle={currentPDSRecord.authorHandle}
-                    isFocused={true}
-                  />
-                )
+                <PDSEventCard
+                  record={currentPDSRecord.record}
+                  handle={currentPDSRecord.authorHandle}
+                  isFocused={true}
+                />
               ) : (
                 <div className="h-full flex items-center justify-center">
                   <p className="text-[var(--memphis-text-muted)] text-sm">No posts to display</p>
