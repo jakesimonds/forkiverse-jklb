@@ -582,7 +582,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-26: Verify dev server and visual inspection
+- [x] TASK-26: Verify dev server and visual inspection
 
   **Complexity:** Low
   **What to do:**
