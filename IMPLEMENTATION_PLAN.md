@@ -315,7 +315,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-13: Create Mastodon REST API client
+- [x] TASK-13: Create Mastodon REST API client
 
   **Complexity:** Medium
   **File:** `src/lib/mastodon-client.ts`
