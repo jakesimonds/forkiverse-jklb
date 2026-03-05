@@ -193,10 +193,23 @@ const EMPTY_ITEMS: NotificationsByType = {
 };
 
 export function useBeginning({
-  isAuthenticated: _isAuthenticated,
+  isAuthenticated,
   tutorialEnabled = true,
 }: UseBeginningParams): UseBeginningReturn {
+  // In read-only mode (unauthenticated), skip Beginning entirely — go straight to 'done'
+  // so the app transitions to Middle immediately. Real notifications added in Phase 7.
+  const skipBeginning = !isAuthenticated;
+
   const [state, setState] = useState<BeginningState>(() => {
+    if (skipBeginning) {
+      return {
+        stage: 'done' as BeginningStage,
+        currentIndex: 0,
+        items: EMPTY_ITEMS,
+        isLoading: false,
+        passedStages: [],
+      };
+    }
     const sequence = buildStageSequence(EMPTY_ITEMS, tutorialEnabled);
     return {
       stage: sequence[0],
@@ -211,6 +224,15 @@ export function useBeginning({
 
   // Initialize stage sequence
   useEffect(() => {
+    if (skipBeginning) {
+      stageSequenceRef.current = ['done'];
+      setState(prev => ({
+        ...prev,
+        stage: 'done',
+        currentIndex: 0,
+      }));
+      return;
+    }
     const sequence = buildStageSequence(EMPTY_ITEMS, tutorialEnabled);
     stageSequenceRef.current = sequence;
     setState(prev => ({
@@ -218,7 +240,7 @@ export function useBeginning({
       stage: sequence[0],
       currentIndex: 0,
     }));
-  }, [tutorialEnabled]);
+  }, [tutorialEnabled, skipBeginning]);
 
   // Mark notifications as seen when Beginning flow completes
   useEffect(() => {

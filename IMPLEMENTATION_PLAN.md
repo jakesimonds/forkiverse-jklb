@@ -618,7 +618,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-28: Stub Beginning/End flows for read-only mode
+- [x] TASK-28: Stub Beginning/End flows for read-only mode
 
   **Complexity:** Low
   **Files:** `src/hooks/useBeginning.ts`, `src/hooks/useEndFlow.ts`, `src/components/AppLayout.tsx`
