@@ -1,4 +1,4 @@
-// Settings Context for russAbbot
+// Settings Context for Forkiverse JKLB
 // Provides app-wide access to settings with automatic localStorage persistence
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';

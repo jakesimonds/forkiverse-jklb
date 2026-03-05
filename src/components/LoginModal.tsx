@@ -8,7 +8,7 @@ interface LoginModalProps {
 }
 
 /**
- * LoginModal - Handle-based login for ATProtocol
+ * LoginModal - Handle-based login for Mastodon (Forkiverse)
  *
  * Memphis aesthetic: navy background, pink/cyan/yellow accents
  * Includes debounced typeahead search for handle autocomplete
@@ -78,7 +78,7 @@ export function LoginModal({ onLogin, isLoading = false, error = null }: LoginMo
               htmlFor="handle"
               className="block text-sm font-medium text-[var(--memphis-yellow)] mb-2"
             >
-              Enter your ATProto handle
+              Enter your Forkiverse handle
             </label>
             <input
               type="text"

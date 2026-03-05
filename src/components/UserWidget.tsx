@@ -1,4 +1,4 @@
-// UserWidget component for russAbbot
+// UserWidget component for Forkiverse JKLB
 // A compact corner widget showing user avatar and logout
 // Pinned to far-right of top bar
 

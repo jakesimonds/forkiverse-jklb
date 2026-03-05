@@ -602,7 +602,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-27: Update branding and settings
+- [x] TASK-27: Update branding and settings
 
   **Complexity:** Low
   **Files:** `src/lib/settings.ts`, `src/lib/config.ts`, `src/types/index.ts`, various components

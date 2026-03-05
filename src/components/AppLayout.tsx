@@ -53,7 +53,6 @@ import { SessionStats } from './end/SessionStats';
 import { EndSubFlowWrapper } from './end/EndSubFlowWrapper';
 import type { ChorusState } from '../lib/chorus';
 import type { Post, FeedItem, Settings, LikedPost, SessionMetrics } from '../types';
-import type { ResolvedFeed } from '../hooks/useAvailableFeeds';
 import type { ComposerMode } from './ComposerPanel';
 import type { PlayerFMTrack } from './SettingsPanel';
 
@@ -178,8 +177,6 @@ export interface AppLayoutProps {
   // Quit/logout handler (q key)
   onQuit: () => void;
 
-  // Available feeds for settings dropdown
-  availableFeeds?: ResolvedFeed[];
 
   // Background music tracks for settings dropdown
   tracks?: PlayerFMTrack[];
@@ -398,7 +395,6 @@ export function AppLayout({
   onEndFlowGoBackAward,
   onEndFlowSelectPost,
   onQuit,
-  availableFeeds = [],
   tracks = [],
   isLoadingTracks = false,
   activeUrl,
@@ -714,7 +710,6 @@ export function AppLayout({
               section="middle"
               onAdvance={onMiddleCardAdvance}
               onGoBack={goToPreviousPost}
-              availableFeeds={availableFeeds}
               handleKeys={false}
             />
           </div>

@@ -1,5 +1,5 @@
 /**
- * Notification utilities for russAbbot
+ * Notification utilities for Forkiverse JKLB
  * Handles tracking of "seen" notifications via a seenAt timestamp cursor
  *
  * The seenAt cursor stores the timestamp of when the user last finished the Beginning flow.

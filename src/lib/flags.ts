@@ -1,5 +1,5 @@
 /**
- * Development and test flags for russAbbot
+ * Development and test flags for Forkiverse JKLB
  *
  * These flags control dev/test behavior across the app.
  * Set to false for production use.

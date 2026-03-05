@@ -1,7 +1,7 @@
 {
-  "name": "jklb.social",
+  "name": "jklb — Forkiverse",
   "short_name": "jklb",
-  "description": "A keyboard-first Bluesky client",
+  "description": "A keyboard-first Mastodon client for The Forkiverse",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1a1a2e",

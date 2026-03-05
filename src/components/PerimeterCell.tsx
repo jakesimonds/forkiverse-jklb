@@ -1,4 +1,4 @@
-// PerimeterCell component for russAbbot
+// PerimeterCell component for Forkiverse JKLB
 // A uniform 72x72 cell for the perimeter grid (top bar and right column)
 // Can hold avatars, action buttons, or be empty
 // Square tiles with slightly softened corners (matches notification grid)

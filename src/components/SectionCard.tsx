@@ -8,15 +8,12 @@
 
 import { useEffect, useCallback, useState } from 'react';
 import { useSettings } from '../lib/SettingsContext';
-import type { ResolvedFeed } from '../hooks/useAvailableFeeds';
 
 interface SectionCardProps {
   section: 'beginning' | 'middle' | 'end';
   onAdvance: () => void;
   /** Called when user presses k to go back */
   onGoBack?: () => void;
-  /** Required for Middle variant — user's available feeds */
-  availableFeeds?: ResolvedFeed[];
   /** When false, SectionCard won't register its own j/k key handlers. Default: true. */
   handleKeys?: boolean;
 }
@@ -28,8 +25,8 @@ const SECTION_CONFIG = {
     accent: 'var(--memphis-pink)',
   },
   middle: {
-    title: 'Choose Your Algorithm',
-    subtitle: '',
+    title: 'Your Feed',
+    subtitle: 'The Forkiverse',
     accent: 'var(--memphis-cyan)',
   },
   end: {
@@ -39,7 +36,7 @@ const SECTION_CONFIG = {
   },
 } as const;
 
-export function SectionCard({ section, onAdvance, onGoBack, availableFeeds = [], handleKeys = true }: SectionCardProps) {
+export function SectionCard({ section, onAdvance, onGoBack, handleKeys = true }: SectionCardProps) {
   const config = SECTION_CONFIG[section];
 
   // j key advances past the card, k key goes back
@@ -98,7 +95,7 @@ export function SectionCard({ section, onAdvance, onGoBack, availableFeeds = [],
 
       {/* Middle-specific controls */}
       {section === 'middle' && (
-        <MiddleControls availableFeeds={availableFeeds} />
+        <MiddleControls />
       )}
     </div>
   );
@@ -108,38 +105,20 @@ export function SectionCard({ section, onAdvance, onGoBack, availableFeeds = [],
  * Middle-specific controls: algorithm chooser + post count slider.
  * Uses the settings context directly (same pattern as SettingsPanel).
  */
-function MiddleControls({ availableFeeds }: { availableFeeds: ResolvedFeed[] }) {
-  const { settings, updateFeed, updateAwardSettings } = useSettings();
+function MiddleControls() {
+  const { settings, updateAwardSettings } = useSettings();
   const [editingCount, setEditingCount] = useState<string | null>(null);
 
   return (
     <div className="w-full max-w-sm space-y-6">
-      {/* Algorithm chooser — dropdown per specs/middle-flow.md */}
+      {/* Feed type — Mastodon is chronological only (Local timeline) */}
       <div className="space-y-2">
-        <label className="text-sm text-[var(--memphis-text-muted)]" htmlFor="algo-select">
-          Algorithm
+        <label className="text-sm text-[var(--memphis-text-muted)]">
+          Feed
         </label>
-        <select
-          id="algo-select"
-          value={settings.feed.algoFeed ?? '__chronological__'}
-          onChange={(e) => {
-            const val = e.target.value;
-            updateFeed({ algoFeed: val === '__chronological__' ? null : val });
-          }}
-          className="w-full px-4 py-2 pr-10 rounded-md border border-[var(--memphis-cyan)] bg-[var(--bg-primary,var(--memphis-bg))] text-[var(--memphis-text)] font-mono text-sm appearance-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-[var(--memphis-cyan)]"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2300e5ff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,
-            backgroundRepeat: 'no-repeat',
-            backgroundPosition: 'right 12px center',
-          }}
-        >
-          <option value="__chronological__">Chronological</option>
-          {availableFeeds.map(f => (
-              <option key={f.uri} value={f.uri}>
-                {f.displayName}
-              </option>
-            ))}
-        </select>
+        <div className="w-full px-4 py-2 rounded-md border border-[var(--memphis-cyan)]/30 bg-[var(--bg-primary,var(--memphis-bg))] text-[var(--memphis-text)] font-mono text-sm">
+          Local Timeline
+        </div>
       </div>
 
       {/* Post count slider */}

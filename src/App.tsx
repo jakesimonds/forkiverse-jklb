@@ -3,7 +3,7 @@ import { AppLayout, SunsetPage, LoginModal } from './components';
 import { useAuth } from './lib/AuthContext';
 import { useSettings } from './lib/SettingsContext';
 import { useToast } from './lib/ToastContext';
-import { useFocusNavigation, useKeybindings, useFeed, useThread, usePostActions, useFullscreenMedia, useUnreadNotifications, useAtmosphereReport, useAvailableFeeds, useAuthorBanner, useBackgroundMusic, useBeginning, useEndFlow } from './hooks';
+import { useFocusNavigation, useKeybindings, useFeed, useThread, usePostActions, useFullscreenMedia, useUnreadNotifications, useAtmosphereReport, useAuthorBanner, useBackgroundMusic, useBeginning, useEndFlow } from './hooks';
 import { applyTheme } from './lib/theme';
 import { getPhase } from './lib/tutorials';
 import type { ViewState, PanelView, StageView } from './types';
@@ -191,9 +191,6 @@ function App() {
     isAuthenticated,
     hasFirstPost: feedItems.length > 0,
   });
-
-  // Available feeds for settings dropdown (fetched from user's Mastodon preferences)
-  const availableFeeds = useAvailableFeeds({ isAuthenticated });
 
   // Fetch current post author's banner/cover image (not included in feed API)
   const authorBanner = useAuthorBanner({ authorDid: currentPost?.author.did });
@@ -713,7 +710,7 @@ function App() {
       const postsText = savedPosts
         .map((post, i) => `Post ${i + 1}:\n${post}`)
         .join('\n\n---\n\n');
-      const text = `A user of jklb.social had questions about these social media posts. Please explain any unfamiliar terms, references, or context:\n\n---\n\n${postsText}`;
+      const text = `A user of jklb (Forkiverse) had questions about these social media posts. Please explain any unfamiliar terms, references, or context:\n\n---\n\n${postsText}`;
       navigator.clipboard.writeText(text);
       showInfo(`Copied ${savedPosts.length} post(s) to clipboard!`);
       return;
@@ -1103,7 +1100,6 @@ function App() {
       atmosphereRecords={atmosphereRecords}
       atmosphereScanning={atmosphereScanning}
       atmosphereProgress={atmosphereProgress}
-      availableFeeds={availableFeeds}
       // Background music tracks for settings dropdown
       tracks={musicTracks}
       isLoadingTracks={musicLoadingTracks}
@@ -1123,7 +1119,7 @@ function App() {
             ×
           </button>
           <p className="text-[var(--memphis-cyan)] text-lg font-bold">
-            jklb.social mobile coming soon
+            jklb mobile coming soon
           </p>
           <p className="text-[var(--memphis-text-muted)] text-sm mt-2">
             (Android first)

@@ -1,4 +1,4 @@
-// Theme utilities for russAbbot
+// Theme utilities for Forkiverse JKLB
 // Dark mode Memphis design colors (light mode removed in TASK-THEME-03)
 
 /**

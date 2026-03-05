@@ -8,7 +8,7 @@
  * URL transformation:
  * - Tenor media URLs contain ID patterns with "AAAAC" (static/preview)
  * - Transform to: AAAP1 (mp4 for Safari), AAAP3 (webm for others), AAAAM (gif for native)
- * - Uses t.gifs.bsky.app CDN proxy (public, works cross-platform)
+ * - Uses t.gifs.bsky.app CDN proxy (public Tenor proxy, works cross-platform)
  */
 
 export interface TenorVideoInfo {

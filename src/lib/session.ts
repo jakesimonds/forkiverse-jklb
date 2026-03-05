@@ -1,4 +1,4 @@
-// Session management utilities for russAbbot
+// Session management utilities for Forkiverse JKLB
 // Handles session lifecycle, metrics tracking, and persistence
 
 import type { Session, SessionMetrics, LikedPost, Post } from '../types';

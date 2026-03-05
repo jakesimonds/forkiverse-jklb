@@ -1,4 +1,4 @@
-// localStorage utilities for russAbbot
+// localStorage utilities for Forkiverse JKLB
 // Handles persistence of auth sessions, settings, and session tracking
 
 import type {
@@ -36,7 +36,7 @@ function removeItem(key: string): void {
 
 /**
  * Auth Session Storage
- * Stores the user's ATProtocol authentication session
+ * Stores the user's Mastodon authentication session
  */
 export function saveAuthSession(session: AuthSession): void {
   setItem(STORAGE_KEYS.SESSION, session);
@@ -105,7 +105,7 @@ export function addSession(session: Session): void {
 }
 
 /**
- * Clear all russAbbot data from localStorage
+ * Clear all Forkiverse JKLB data from localStorage
  */
 export function clearAllStorage(): void {
   clearAuthSession();

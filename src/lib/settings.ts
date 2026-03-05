@@ -1,4 +1,4 @@
-// Settings utilities for russAbbot
+// Settings utilities for Forkiverse JKLB
 // Defines default values and helper functions for user settings
 
 import type { Settings, FeedSettings, CredibleExitSettings, LLMSettings, MusicSettings } from '../types';
