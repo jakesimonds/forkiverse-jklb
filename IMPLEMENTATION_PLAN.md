@@ -130,7 +130,7 @@ Aggressive removal of everything AT Protocol-specific. Leave broken imports — 
 
 ---
 
-- [ ] TASK-04: Gut AuthContext.tsx — always unauthenticated
+- [x] TASK-04: Gut AuthContext.tsx — always unauthenticated
 
   **Complexity:** Low
   **File:** `src/lib/AuthContext.tsx`
