@@ -7,7 +7,7 @@ import { useFocusNavigation, useKeybindings, useFeed, useThread, usePostActions,
 import { applyTheme } from './lib/theme';
 import { getPhase } from './lib/tutorials';
 import type { ViewState, PanelView, StageView } from './types';
-import { fetchPostReplies, getCachedReplies, transformPostView } from './lib/feed';
+import { getCachedReplies } from './lib/feed';
 // Note: action functions are now called from usePostActions hook
 import {
   createInitialChorusState,
@@ -24,7 +24,7 @@ import {
 } from './lib/session';
 import { createAwardNominationPost } from './lib/actions';
 import type { LikedPost, SessionMetrics } from './types';
-import { buildBskyPostUrl, getAllLinks, type LinkInfo } from './lib/post-utils';
+import { getAllLinks, type LinkInfo } from './lib/post-utils';
 import type { Post, FeedItem } from './types';
 import { isPostFeedItem } from './types';
 
@@ -33,9 +33,6 @@ function App() {
     isInitializing,
     isLoading,
     isAuthenticated,
-    session,
-    profile,
-    agent,
     error,
     login,
     logout,
@@ -74,7 +71,6 @@ function App() {
     showedActionsTutorial,
     sectionAvatarMap,
   } = useBeginning({
-    agent,
     isAuthenticated,
     tutorialEnabled: settings.tutorial,
   });
@@ -117,7 +113,6 @@ function App() {
     setFeedItems,
     setCurrentItemIndex,
   } = useFeed({
-    agent,
     isAuthenticated,
     isInitializing,
     feedSettings: settings.feed,
@@ -137,7 +132,7 @@ function App() {
     navigateThread,
     handleThreadNavigate,
     setThreadPosts,
-  } = useThread({ agent });
+  } = useThread();
 
   // Replies state for the current post (unused in single-post view, kept for future)
   const [, setCurrentReplies] = useState<Post[]>([]);
@@ -149,7 +144,7 @@ function App() {
   // Defer polling until Beginning is done — the Beginning screen already shows notifications
   const {
     clearUnread: clearUnreadNotifications,
-  } = useUnreadNotifications({ agent, isAuthenticated, beginningComplete: beginningDone });
+  } = useUnreadNotifications({ isAuthenticated, beginningComplete: beginningDone });
 
   // Fullscreen media state via useFullscreenMedia hook
   const {
@@ -199,10 +194,10 @@ function App() {
   });
 
   // Available feeds for settings dropdown (fetched from user's Bluesky preferences)
-  const availableFeeds = useAvailableFeeds({ agent, isAuthenticated });
+  const availableFeeds = useAvailableFeeds({ isAuthenticated });
 
   // Fetch current post author's banner/cover image (not included in feed API)
-  const authorBanner = useAuthorBanner({ agent, authorDid: currentPost?.author.did });
+  const authorBanner = useAuthorBanner({ authorDid: currentPost?.author.did });
 
   // Fetch banner for the current Beginning notification author (follower, quote, reply, mention)
   const beginningAuthorDid = (() => {
@@ -215,11 +210,11 @@ function App() {
       default: return undefined;
     }
   })();
-  const beginningBanner = useAuthorBanner({ agent, authorDid: beginningAuthorDid });
+  const beginningBanner = useAuthorBanner({ authorDid: beginningAuthorDid });
 
   // Background music — fetch Player FM liked tracks and manage audio playback
   const { tracks: musicTracks, isLoadingTracks: musicLoadingTracks } = useBackgroundMusic({
-    did: session?.did ?? null,
+    did: null, // Phase 0: no session DID yet
     isAuthenticated,
     musicSettings: settings.music,
     appPhase: getPhase(viewState.stage),
@@ -255,8 +250,7 @@ function App() {
     setComposerTarget,
     isSubmittingComposer,
   } = usePostActions({
-    agent,
-    session,
+    isAuthenticated,
     focusTarget,
     currentPost,
     isInThreadView,
@@ -366,47 +360,18 @@ function App() {
     activity: string,
     image: File | null
   ) => {
-    if (!agent) return;
-
     setIsSubmittingAward(true);
     try {
-      // If the award-winning post was already boosted/reposted, undo the boost
-      // (we're about to quote-post it instead, so the repost is redundant)
-      if (selectedPost) {
-        const boostedItem = feedItems.find(
-          (item) => isPostFeedItem(item) && item.post.uri === selectedPost.uri
-        );
-        if (boostedItem && isPostFeedItem(boostedItem)) {
-          const boostedPost = boostedItem.post;
-          if (boostedPost.isReposted && boostedPost.repostUri) {
-            try {
-              await agent.deleteRepost(boostedPost.repostUri);
-            } catch (err) {
-              console.warn('Failed to undo boost on award post:', err);
-            }
-          }
-        }
-      }
-
       const currentSession = getCurrentSession();
       const metrics = currentSession?.metrics ?? createDefaultMetrics();
 
-      const result = await createAwardNominationPost(agent, selectedPost, metrics, activity, image);
+      const result = await createAwardNominationPost(selectedPost, metrics, activity, image);
 
       if (result.success) {
-        // Open the new post on bsky.app so the user can verify formatting
-        if (result.uri && profile?.handle) {
-          const postUrl = buildBskyPostUrl(profile.handle, result.uri);
-          if (postUrl) {
-            window.open(postUrl, '_blank', 'noopener,noreferrer');
-          }
-        }
-        // End the session, clear saved posts, and log out
         endSession();
         setSavedPosts([]);
         showInfo('Shared! Logging out...');
         await logout();
-        // Show sunset page after logout completes
         setShowSunset(true);
       } else {
         showError(result.error ?? 'Failed to post');
@@ -416,7 +381,7 @@ function App() {
     } finally {
       setIsSubmittingAward(false);
     }
-  }, [agent, profile, logout, showInfo, showError, feedItems]);
+  }, [logout, showInfo, showError]);
 
   // Handle log back in from sunset page
   const handleLogBackIn = useCallback(() => {
@@ -556,33 +521,20 @@ function App() {
   const currentPostUri = currentPost?.uri;
 
   // Fetch replies when current post changes
+  // Phase 0: No API to fetch replies. Just check cache.
   useEffect(() => {
-    if (!agent || !currentPostUri) {
+    if (!currentPostUri) {
       setCurrentReplies([]);
       return;
     }
 
-    // Check cache first for instant response
     const cached = getCachedReplies(currentPostUri);
     if (cached) {
       setCurrentReplies(cached);
-      return;
+    } else {
+      setCurrentReplies([]);
     }
-
-    // Fetch replies asynchronously
-    let isCancelled = false;
-
-    fetchPostReplies(agent, currentPostUri).then((result) => {
-      if (!isCancelled) {
-        setCurrentReplies(result.replies);
-      }
-    });
-
-    // Cleanup to avoid setting state on unmounted component
-    return () => {
-      isCancelled = true;
-    };
-  }, [agent, currentPostUri]);
+  }, [currentPostUri]);
 
   // ── Navigation ───────────────────────────────────────────────────────
 
@@ -918,34 +870,11 @@ function App() {
   /**
    * Handle reply notification click - fetch the reply post and open reply composer
    */
-  const handleReplyNotificationClick = useCallback(async (replyUri: string) => {
-    if (!agent) return;
-
-    try {
-      const response = await agent.getPostThread({
-        uri: replyUri,
-        depth: 0,
-        parentHeight: 0,
-      });
-
-      const thread = response.data.thread;
-      if (thread.$type !== 'app.bsky.feed.defs#threadViewPost' || !('post' in thread)) {
-        showError('Could not load reply post');
-        return;
-      }
-
-      const replyPost = transformPostView(
-        thread.post as Parameters<typeof transformPostView>[0]
-      );
-
-      // Close notifications, set composer target, and open reply composer
-      setComposerTarget(replyPost);
-      openPanel({ type: 'composer-reply', targetUri: replyPost.uri });
-    } catch (err) {
-      console.error('Failed to fetch reply post:', err);
-      showError('Failed to load reply post');
-    }
-  }, [agent, openPanel, showError, setComposerTarget]);
+  const handleReplyNotificationClick = useCallback(async (_replyUri: string) => {
+    // Phase 0 stub: no reply notification click handling yet
+    // Real implementation in Phase 7 (TASK-45) with Mastodon notifications
+    showError('Reply notifications not yet available');
+  }, [showError]);
 
   /**
    * Handle Enter key press - enter thread view to see full thread context

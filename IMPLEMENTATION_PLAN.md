@@ -215,7 +215,7 @@ Aggressive removal of everything AT Protocol-specific. Leave broken imports — 
 
 ---
 
-- [ ] TASK-08: Gut AT Proto-dependent hooks
+- [x] TASK-08: Gut AT Proto-dependent hooks
 
   **Complexity:** Medium
   **Files:** Multiple hooks
