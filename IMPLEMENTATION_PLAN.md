@@ -718,7 +718,7 @@ Jake manually tests. Then we proceed to auth.
 
 ---
 
-- [ ] TASK-33: Update LoginModal for Mastodon handles
+- [x] TASK-33: Update LoginModal for Mastodon handles
 
   **Complexity:** Low
   **File:** `src/components/LoginModal.tsx`
