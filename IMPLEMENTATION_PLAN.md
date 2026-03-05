@@ -167,7 +167,7 @@ Aggressive removal of everything AT Protocol-specific. Leave broken imports — 
 
 ---
 
-- [ ] TASK-06: Gut feed.ts — remove AT Proto fetching, keep utilities
+- [x] TASK-06: Gut feed.ts — remove AT Proto fetching, keep utilities
 
   **Complexity:** Medium
   **File:** `src/lib/feed.ts`
