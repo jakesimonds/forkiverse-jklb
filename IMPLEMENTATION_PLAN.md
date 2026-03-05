@@ -566,7 +566,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-25: Fix TypeScript compilation errors
+- [x] TASK-25: Fix TypeScript compilation errors
 
   **Complexity:** Medium (depends on cascade)
   **Files:** Follow the compiler
