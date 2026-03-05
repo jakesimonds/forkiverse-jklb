@@ -480,7 +480,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-20: Update PostCard for Mastodon content
+- [x] TASK-20: Update PostCard for Mastodon content
 
   **Complexity:** Low
   **File:** `src/components/PostCard.tsx`
