@@ -55,6 +55,13 @@ export function LinkPreview({ external, compact = false, isHighlighted = false }
             {external.title || domain}
           </div>
 
+          {/* Description */}
+          {external.description && (
+            <div className={`${compact ? 'text-[9px]' : 'text-[11px]'} text-white/50 line-clamp-1 leading-tight mt-0.5`}>
+              {external.description}
+            </div>
+          )}
+
           {/* Domain */}
           <div className={`${compact ? 'text-[10px]' : 'text-xs'} text-[var(--memphis-cyan)] mt-0.5 truncate`}>
             {domain}

@@ -526,7 +526,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-23: Update LinkPreview for Mastodon cards
+- [x] TASK-23: Update LinkPreview for Mastodon cards
 
   **Complexity:** Low
   **File:** `src/components/LinkPreview.tsx`
