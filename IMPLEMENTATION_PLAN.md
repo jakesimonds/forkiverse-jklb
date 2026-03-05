@@ -645,7 +645,7 @@ Jake manually tests. Then we proceed to auth.
 
 ---
 
-- [ ] TASK-29: Research Mastodon OAuth flow
+- [x] TASK-29: Research Mastodon OAuth flow
 
   **Complexity:** Research only — no code changes
   **Deliverable:** `specs/mastodon-oauth-research.md`
