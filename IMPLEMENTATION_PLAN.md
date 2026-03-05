@@ -97,7 +97,7 @@ Aggressive removal of everything AT Protocol-specific. Leave broken imports — 
 
 ---
 
-- [ ] TASK-03: Gut auth.ts — replace with empty shell
+- [x] TASK-03: Gut auth.ts — replace with empty shell
 
   **Complexity:** Low
   **File:** `src/lib/auth.ts`
