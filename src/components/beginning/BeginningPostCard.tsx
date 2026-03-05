@@ -1,24 +1,22 @@
 /**
- * BeginningPostCard - Thin wrapper that fetches a post from a BeginningNotification
- * and renders it using the existing PostCard component.
+ * BeginningPostCard - Thin wrapper that displays a post from a BeginningNotification.
  *
  * Used for quote posts and replies in the Beginning flow.
  * Registers l/b action handlers via setBeginningActions for centralized keybinding routing.
  * Navigation (j/k) is handled by useKeybindings in App.tsx.
+ *
+ * Phase 0: Post fetching stubbed out. Real Mastodon fetching added in Phase 7.
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Agent } from '@atproto/api';
 import type { BeginningNotification } from '../../hooks/useBeginning';
 import type { Post } from '../../types';
-import { transformPostView } from '../../lib/feed';
 import { toggleLike, toggleRepost, toggleFollow } from '../../lib/actions';
-import { buildBskyPostUrl } from '../../lib/post-utils';
 import { PostCard } from '../PostCard';
 import { getPhaseBackground } from '../../lib/themeConfig';
+
 interface BeginningPostCardProps {
   notification: BeginningNotification;
-  agent: Agent;
   /** Index within the list (for display like "2 of 5") */
   index: number;
   total: number;
@@ -40,7 +38,6 @@ interface BeginningPostCardProps {
 
 export function BeginningPostCard({
   notification,
-  agent,
   index,
   total,
   sectionLabel,
@@ -49,120 +46,56 @@ export function BeginningPostCard({
   onReplyToPost,
 }: BeginningPostCardProps) {
   const [post, setPost] = useState<Post | null>(null);
-  const [parentPost, setParentPost] = useState<Post | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [_parentPost, _setParentPost] = useState<Post | null>(null);
+  const [isLoading, _setIsLoading] = useState(false);
+  const [error, _setError] = useState<string | null>(
+    notification.uri ? 'Post fetching not yet implemented' : 'No post URI available'
+  );
 
-  // Fetch the full post data (and parent for replies) from the notification URI
-  useEffect(() => {
-    if (!notification.uri) {
-      setError('No post URI available');
-      setIsLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-    setIsLoading(true);
-    setError(null);
-    setParentPost(null);
-
-    const fetchPost = async () => {
-      try {
-        // Build URI list: always the reply post, plus parent if available
-        const uris = [notification.uri!];
-        if (notification.reasonSubject) {
-          uris.push(notification.reasonSubject);
-        }
-
-        const response = await agent.getPosts({ uris });
-        if (cancelled) return;
-
-        // Find reply post (matches notification.uri)
-        const replyView = response.data.posts.find(p => p.uri === notification.uri);
-        if (!replyView) {
-          setError('Post not found');
-          setIsLoading(false);
-          return;
-        }
-        const transformedReply = transformPostView(replyView as Parameters<typeof transformPostView>[0]);
-        setPost(transformedReply);
-
-        // Find parent post (matches notification.reasonSubject)
-        if (notification.reasonSubject) {
-          const parentView = response.data.posts.find(p => p.uri === notification.reasonSubject);
-          if (parentView) {
-            const transformedParent = transformPostView(parentView as Parameters<typeof transformPostView>[0]);
-            setParentPost(transformedParent);
-          }
-        }
-      } catch (err) {
-        console.error(`BeginningPostCard: Failed to fetch post:`, err);
-        if (!cancelled) {
-          setError('Failed to load post');
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    };
-
-    fetchPost();
-    return () => { cancelled = true; };
-  }, [agent, notification.uri, notification.reasonSubject]);
-
-  // Like action (l key)
+  // Like action (l key) — no-op in read-only mode
   const handleLike = useCallback(async () => {
     if (!post) return;
-
-    // Optimistic update
     const prevPost = post;
     setPost(p => p ? { ...p, isLiked: !p.isLiked, likeUri: p.isLiked ? undefined : 'pending' } : p);
-
-    const result = await toggleLike(agent, post);
+    const result = await toggleLike(post);
     if (result.success) {
       setPost(p => p ? { ...p, isLiked: result.isLiked, likeUri: result.likeUri } : p);
     } else {
-      // Rollback
       setPost(prevPost);
     }
-  }, [agent, post]);
+  }, [post]);
 
-  // Boost action (b key)
+  // Boost action (b key) — no-op in read-only mode
   const handleBoost = useCallback(async () => {
     if (!post) return;
-
     const prevPost = post;
     setPost(p => p ? { ...p, isReposted: !p.isReposted, repostUri: p.isReposted ? undefined : 'pending' } : p);
-
-    const result = await toggleRepost(agent, post);
+    const result = await toggleRepost(post);
     if (result.success) {
       setPost(p => p ? { ...p, isReposted: result.isReposted, repostUri: result.repostUri } : p);
     } else {
       setPost(prevPost);
     }
-  }, [agent, post]);
+  }, [post]);
 
-  // Follow action (f key)
+  // Follow action (f key) — no-op in read-only mode
   const handleFollow = useCallback(async () => {
     if (!post) return;
-
     const prevPost = post;
     const wasFollowing = post.author.isFollowing;
     setPost(p => p ? { ...p, author: { ...p.author, isFollowing: !wasFollowing } } : p);
-
-    const result = await toggleFollow(agent, post.author.did, wasFollowing ? post.author.followUri : undefined);
+    const result = await toggleFollow(post.author.did, wasFollowing ? post.author.followUri : undefined);
     if (result.success) {
       setPost(p => p ? { ...p, author: { ...p.author, isFollowing: result.isFollowing, followUri: result.followUri } } : p);
     } else {
       setPost(prevPost);
     }
-  }, [agent, post]);
-
-  // View on Bluesky action (v key)
-  const handleViewOnBluesky = useCallback(() => {
-    if (!post) return;
-    const url = buildBskyPostUrl(post.author.handle, post.uri);
-    if (url) window.open(url, '_blank', 'noopener,noreferrer');
   }, [post]);
+
+  // View on native instance action (v key) — stubbed for now
+  const handleViewOnNative = useCallback(() => {
+    // Will use post.url from Mastodon status in Phase 7
+  }, []);
 
   // Reply action (r key)
   const handleReply = useCallback(() => {
@@ -172,9 +105,9 @@ export function BeginningPostCard({
 
   // Register action handlers with parent for centralized keybinding routing
   useEffect(() => {
-    setBeginningActions?.({ like: handleLike, boost: handleBoost, follow: handleFollow, viewOnBluesky: handleViewOnBluesky, reply: handleReply });
+    setBeginningActions?.({ like: handleLike, boost: handleBoost, follow: handleFollow, viewOnBluesky: handleViewOnNative, reply: handleReply });
     return () => setBeginningActions?.(null);
-  }, [handleLike, handleBoost, handleFollow, handleViewOnBluesky, handleReply, setBeginningActions]);
+  }, [handleLike, handleBoost, handleFollow, handleViewOnNative, handleReply, setBeginningActions]);
 
   if (isLoading) {
     return (
@@ -249,18 +182,6 @@ export function BeginningPostCard({
           className="rounded-lg border-2 overflow-hidden w-full"
           style={{ borderColor: accentColor, background: getPhaseBackground('beginning'), borderRadius: '0.5rem', maxHeight: '80vh' }}
         >
-          {/* Parent post (yours) — small, read-only context */}
-          {parentPost && notification.type === 'reply' && (
-            <div className="border-b border-white/10">
-              <PostCard
-                post={parentPost}
-                size="sm"
-                isFocused={false}
-                hideActions
-              />
-            </div>
-          )}
-
           {/* Reply/quote/mention post (theirs) — actionable */}
           <PostCard
             post={post}

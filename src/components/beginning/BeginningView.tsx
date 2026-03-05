@@ -6,7 +6,6 @@
  * This component only delegates rendering to the appropriate component for each stage type.
  */
 
-import type { Agent } from '@atproto/api';
 import type { BeginningState } from '../../hooks/useBeginning';
 import type { Post } from '../../types';
 import { TutorialCard } from '../TutorialCard';
@@ -19,7 +18,6 @@ interface BeginningViewProps {
   state: BeginningState;
   advance: () => void;
   goBack: () => void;
-  agent: Agent;
   /** Setter for beginning component action handlers (like/boost/follow/reply) routed through useKeybindings */
   setBeginningActions?: (actions: {
     like?: () => void;
@@ -32,7 +30,7 @@ interface BeginningViewProps {
   onReplyToPost?: (post: Post) => void;
 }
 
-export function BeginningView({ state, advance, goBack: _goBack, agent, setBeginningActions, onReplyToPost }: BeginningViewProps) {
+export function BeginningView({ state, advance, goBack: _goBack, setBeginningActions, onReplyToPost }: BeginningViewProps) {
   // j/k keys are handled by useKeybindings in App.tsx (phase-aware effectiveGoToNext/Prev)
   // Action keys (l/b/f/v) are registered by child components via setBeginningActions
 
@@ -64,7 +62,6 @@ export function BeginningView({ state, advance, goBack: _goBack, agent, setBegin
         <UnactionableItemsView
           slides={state.items.unactionableSlides}
           currentIndex={state.currentIndex}
-          agent={agent}
         />
       );
 
@@ -72,7 +69,6 @@ export function BeginningView({ state, advance, goBack: _goBack, agent, setBegin
       return (
         <NewFollowerCard
           follower={state.items.followers[state.currentIndex]}
-          agent={agent}
           index={state.currentIndex}
           total={state.items.followers.length}
           setBeginningActions={setBeginningActions}
@@ -93,7 +89,6 @@ export function BeginningView({ state, advance, goBack: _goBack, agent, setBegin
       return (
         <BeginningPostCard
           notification={state.items.quotePosts[state.currentIndex]}
-          agent={agent}
           index={state.currentIndex}
           total={state.items.quotePosts.length}
           sectionLabel="you've been quote posted"
@@ -107,7 +102,6 @@ export function BeginningView({ state, advance, goBack: _goBack, agent, setBegin
       return (
         <BeginningPostCard
           notification={state.items.replies[state.currentIndex]}
-          agent={agent}
           index={state.currentIndex}
           total={state.items.replies.length}
           sectionLabel="your post got a reply"
@@ -121,7 +115,6 @@ export function BeginningView({ state, advance, goBack: _goBack, agent, setBegin
       return (
         <BeginningPostCard
           notification={state.items.mentions[state.currentIndex]}
-          agent={agent}
           index={state.currentIndex}
           total={state.items.mentions.length}
           sectionLabel="somebody's ears are burning"

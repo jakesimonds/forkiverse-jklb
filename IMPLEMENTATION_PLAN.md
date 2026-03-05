@@ -242,7 +242,7 @@ Aggressive removal of everything AT Protocol-specific. Leave broken imports — 
 
 ---
 
-- [ ] TASK-09: Gut AT Proto-dependent components
+- [x] TASK-09: Gut AT Proto-dependent components
 
   **Complexity:** Low-Medium
   **Files:** Components that directly reference AT Proto types

@@ -8,10 +8,11 @@
  *
  * Registers f/v action handlers via setBeginningActions for centralized keybinding routing.
  * Navigation (j/k) is handled by useKeybindings in App.tsx.
+ *
+ * Phase 0: Profile fetching stubbed. Real Mastodon fetching in Phase 7.
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Agent } from '@atproto/api';
 import type { BeginningNotification } from '../../hooks/useBeginning';
 import { toggleFollow } from '../../lib/actions';
 import { PROFILE_PIC_SIZE } from '../../lib/flags';
@@ -19,7 +20,6 @@ import { getPhaseBackground } from '../../lib/themeConfig';
 
 interface NewFollowerCardProps {
   follower: BeginningNotification;
-  agent: Agent;
   index: number;
   total: number;
   /** Register action handlers with parent for centralized keybinding routing */
@@ -44,54 +44,25 @@ interface FollowerProfile {
   followUri?: string;
 }
 
-export function NewFollowerCard({ follower, agent, index, total, setBeginningActions }: NewFollowerCardProps) {
+export function NewFollowerCard({ follower, index, total, setBeginningActions }: NewFollowerCardProps) {
   const [profile, setProfile] = useState<FollowerProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isFollowPending, setIsFollowPending] = useState(false);
 
-  // Fetch full profile on mount
+  // Use basic info from notification — no fetch in Phase 0
   useEffect(() => {
-    let cancelled = false;
-    setIsLoading(true);
-
-    const fetchProfile = async () => {
-      try {
-        const response = await agent.getProfile({ actor: follower.actor.did });
-        if (cancelled) return;
-        const data = response.data;
-        setProfile({
-          did: data.did,
-          handle: data.handle,
-          displayName: data.displayName,
-          avatar: data.avatar,
-          banner: data.banner,
-          description: data.description,
-          followersCount: data.followersCount ?? 0,
-          followsCount: data.followsCount ?? 0,
-          isFollowing: !!data.viewer?.following,
-          followUri: data.viewer?.following,
-        });
-      } catch (err) {
-        console.error('NewFollowerCard: Failed to fetch profile:', err);
-        if (cancelled) return;
-        setProfile({
-          did: follower.actor.did,
-          handle: follower.actor.handle,
-          displayName: follower.actor.displayName,
-          avatar: follower.actor.avatar,
-          description: undefined,
-          followersCount: 0,
-          followsCount: 0,
-          isFollowing: false,
-        });
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    };
-
-    fetchProfile();
-    return () => { cancelled = true; };
-  }, [agent, follower.actor.did, follower.actor.handle, follower.actor.displayName, follower.actor.avatar]);
+    setProfile({
+      did: follower.actor.did,
+      handle: follower.actor.handle,
+      displayName: follower.actor.displayName,
+      avatar: follower.actor.avatar,
+      description: undefined,
+      followersCount: 0,
+      followsCount: 0,
+      isFollowing: false,
+    });
+    setIsLoading(false);
+  }, [follower.actor.did, follower.actor.handle, follower.actor.displayName, follower.actor.avatar]);
 
   const handleFollow = useCallback(async () => {
     if (!profile || isFollowPending) return;
@@ -106,7 +77,7 @@ export function NewFollowerCard({ follower, agent, index, total, setBeginningAct
       followUri: prev.isFollowing ? undefined : 'pending',
     } : prev);
 
-    const result = await toggleFollow(agent, profile.did, profile.followUri);
+    const result = await toggleFollow(profile.did, profile.followUri);
 
     if (result.success) {
       setProfile(prev => prev ? {
@@ -123,12 +94,11 @@ export function NewFollowerCard({ follower, agent, index, total, setBeginningAct
     }
 
     setIsFollowPending(false);
-  }, [agent, profile, isFollowPending]);
+  }, [profile, isFollowPending]);
 
   const handleViewProfile = useCallback(() => {
-    const handle = profile?.handle || follower.actor.handle;
-    window.open(`https://bsky.app/profile/${handle}`, '_blank', 'noopener,noreferrer');
-  }, [profile?.handle, follower.actor.handle]);
+    // Will use Mastodon profile URL in Phase 7
+  }, []);
 
   // Register action handlers with parent for centralized keybinding routing
   useEffect(() => {
@@ -193,11 +163,8 @@ export function NewFollowerCard({ follower, agent, index, total, setBeginningAct
         >
           {/* Avatar sidebar */}
           <div className="flex-shrink-0 border-r border-white/10 relative overflow-hidden">
-            <a
-              href={`https://bsky.app/profile/${handle}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative block p-3 cursor-pointer hover:opacity-80 transition-opacity"
+            <div
+              className="relative block p-3"
             >
               {avatarUrl ? (
                 <img
@@ -217,7 +184,7 @@ export function NewFollowerCard({ follower, agent, index, total, setBeginningAct
                   </span>
                 </div>
               )}
-            </a>
+            </div>
           </div>
 
           {/* Main content column */}
@@ -230,14 +197,11 @@ export function NewFollowerCard({ follower, agent, index, total, setBeginningAct
                   <span className="text-sm sm:text-base font-medium truncate leading-tight">
                     {displayName}
                   </span>
-                  <a
-                    href={`https://bsky.app/profile/${handle}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-[var(--memphis-cyan)] truncate hover:underline leading-tight"
+                  <span
+                    className="text-xs text-[var(--memphis-cyan)] truncate leading-tight"
                   >
                     @{handle}
-                  </a>
+                  </span>
                 </div>
 
                 {/* Action buttons + arrows — pushed right */}
@@ -257,16 +221,13 @@ export function NewFollowerCard({ follower, agent, index, total, setBeginningAct
                     <span className="font-mono opacity-60">f</span>
                   </button>
 
-                  <a
-                    href={`https://bsky.app/profile/${handle}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-0.5 text-xs text-white/40 hover:text-[var(--memphis-cyan)] transition-colors cursor-pointer"
-                    title="View on Bluesky (v)"
+                  <span
+                    className="flex items-center gap-0.5 text-xs text-white/40 transition-colors cursor-pointer"
+                    title="View profile (v)"
                   >
                     <span>↗</span>
                     <span className="font-mono opacity-60">v</span>
-                  </a>
+                  </span>
 
                 </div>
               </div>
@@ -287,4 +248,3 @@ export function NewFollowerCard({ follower, agent, index, total, setBeginningAct
     </div>
   );
 }
-

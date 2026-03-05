@@ -10,11 +10,10 @@
  * The key insight: for engagement notifications (like, repost, quote, reply, mention),
  * users want to see WHAT was acted upon, not just WHO did it.
  *
- * Uses the notification's reasonSubject (AT URI) to fetch and display the relevant post.
+ * Phase 0: Post fetching stubbed. Real Mastodon fetching in Phase 7.
  */
 
-import React, { useState, useEffect } from 'react';
-import type { Agent } from '@atproto/api';
+import React, { useState } from 'react';
 import { ProfileHover, PROFILE_HOVER_WIDTH } from './ProfileHover';
 import type { ProfileHoverData } from './ProfileHover';
 
@@ -37,15 +36,13 @@ export interface NotificationHoverData {
     displayName?: string;
     avatar?: string;
   };
-  /** AT URI of the subject post (for like/repost/quote/reply/mention) */
+  /** URI of the subject post (for like/repost/quote/reply/mention) */
   reasonSubject?: string;
 }
 
 /** Props for the NotificationHover component */
 export interface NotificationHoverProps {
   notification: NotificationHoverData;
-  /** Agent for fetching post data */
-  agent: Agent | null;
   isVisible: boolean;
   style?: React.CSSProperties;
   className?: string;
@@ -98,24 +95,6 @@ function getTypeColorClass(type: NotificationType): string {
 }
 
 /**
- * Format timestamp for display
- */
-function formatTime(timestamp: string): string {
-  const date = new Date(timestamp);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffMins < 1) return 'now';
-  if (diffMins < 60) return `${diffMins}m`;
-  if (diffHours < 24) return `${diffHours}h`;
-  if (diffDays < 7) return `${diffDays}d`;
-  return date.toLocaleDateString();
-}
-
-/**
  * NotificationHover component
  *
  * Shows context-appropriate hover card:
@@ -124,72 +103,14 @@ function formatTime(timestamp: string): string {
  */
 export function NotificationHover({
   notification,
-  agent,
   isVisible,
   style,
   className = '',
 }: NotificationHoverProps) {
-  const [postPreview, setPostPreview] = useState<PostPreview | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [_postPreview] = useState<PostPreview | null>(null);
 
-  const { type, actor, reasonSubject } = notification;
+  const { type, actor } = notification;
   const isFollowNotification = type === 'follow';
-
-  // Fetch post data for non-follow notifications
-  useEffect(() => {
-    if (!isVisible || isFollowNotification || !reasonSubject || !agent) {
-      return;
-    }
-
-    let cancelled = false;
-    setLoading(true);
-    setError(null);
-
-    const fetchPost = async () => {
-      try {
-        const response = await agent.getPostThread({ uri: reasonSubject, depth: 0 });
-
-        if (cancelled) return;
-
-        // Extract post from thread response
-        const thread = response.data.thread;
-        if (thread.$type === 'app.bsky.feed.defs#threadViewPost' && 'post' in thread) {
-          const threadView = thread as { post: { uri: string; author: { handle: string; displayName?: string; avatar?: string }; record: unknown; indexedAt: string } };
-          const post = threadView.post;
-          const record = post.record as { text?: string };
-          setPostPreview({
-            uri: post.uri,
-            author: {
-              handle: post.author.handle,
-              displayName: post.author.displayName,
-              avatar: post.author.avatar,
-            },
-            text: record.text || '',
-            indexedAt: post.indexedAt,
-          });
-        } else {
-          // Thread not found or blocked
-          setError('Post not available');
-        }
-      } catch (err) {
-        if (!cancelled) {
-          console.error('Failed to fetch post for notification hover:', err);
-          setError('Could not load post');
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchPost();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isVisible, isFollowNotification, reasonSubject, agent]);
 
   if (!isVisible) return null;
 
@@ -211,7 +132,7 @@ export function NotificationHover({
     );
   }
 
-  // For post-related notifications, show post preview
+  // For post-related notifications, show action header with stub content
   return (
     <div
       className={`
@@ -254,59 +175,9 @@ export function NotificationHover({
         </p>
       </div>
 
-      {/* Post preview content */}
+      {/* Stub content — post fetching not yet implemented */}
       <div className="space-y-2">
-        {loading && (
-          <p className="text-sm text-white/50 italic">Loading post...</p>
-        )}
-
-        {error && (
-          <p className="text-sm text-white/50 italic">{error}</p>
-        )}
-
-        {postPreview && !loading && (
-          <>
-            {/* Post author (your post) */}
-            <div className="flex items-center gap-2">
-              {postPreview.author.avatar ? (
-                <img
-                  src={postPreview.author.avatar}
-                  alt=""
-                  className="w-6 h-6 rounded-full"
-                />
-              ) : (
-                <div className="w-6 h-6 rounded-full bg-[var(--memphis-cyan)] flex items-center justify-center">
-                  <span className="text-xs font-bold text-white">
-                    {postPreview.author.handle.charAt(0).toUpperCase()}
-                  </span>
-                </div>
-              )}
-              <span className="text-xs text-white/70">
-                {postPreview.author.displayName || `@${postPreview.author.handle}`}
-              </span>
-              <span className="text-xs text-white/40">
-                · {formatTime(postPreview.indexedAt)}
-              </span>
-            </div>
-
-            {/* Post text (truncated) */}
-            {postPreview.text && (
-              <p className="text-sm text-white/90 leading-relaxed line-clamp-4">
-                {postPreview.text}
-              </p>
-            )}
-
-            {/* Link to view full post */}
-            <a
-              href={`https://bsky.app/profile/${postPreview.author.handle}/post/${postPreview.uri.split('/').pop()}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block text-xs text-[var(--memphis-cyan)] hover:text-[var(--memphis-pink)] transition-colors"
-            >
-              View post →
-            </a>
-          </>
-        )}
+        <p className="text-sm text-white/50 italic">Post preview not yet available</p>
       </div>
     </div>
   );

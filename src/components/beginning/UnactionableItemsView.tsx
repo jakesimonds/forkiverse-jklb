@@ -7,13 +7,13 @@
  * with ProfileHover on hover.
  *
  * j/k navigation handled by parent (BeginningView).
+ *
+ * Phase 0: Post fetching and profile fetching stubbed. Real Mastodon fetching in Phase 7.
  */
 
-import { useState, useEffect, useCallback, useRef } from 'react';
-import type { Agent } from '@atproto/api';
+import { useState, useCallback, useRef } from 'react';
 import type { UnactionableSlide, NotificationActor } from '../../hooks/useBeginning';
 import type { Post } from '../../types';
-import { transformPostView } from '../../lib/feed';
 import { MiniPostCard } from '../MiniPostCard';
 import { PerimeterCell } from '../PerimeterCell';
 import { ProfileHover, calculateHoverPosition } from '../ProfileHover';
@@ -22,7 +22,6 @@ import type { ProfileHoverData } from '../ProfileHover';
 interface UnactionableItemsViewProps {
   slides: UnactionableSlide[];
   currentIndex: number;
-  agent: Agent;
 }
 
 /** Distribute actors into 4 positions around a post (round-robin) */
@@ -63,7 +62,6 @@ function AvatarTile({
       onMouseLeave={onMouseLeave}
     >
       <PerimeterCell
-        onClick={() => window.open(`https://bsky.app/profile/${actor.handle}`, '_blank')}
         title={actor.displayName || `@${actor.handle}`}
         className={`!p-0 overflow-hidden`}
       >
@@ -191,8 +189,8 @@ function PostWithAvatars({
   );
 }
 
-export function UnactionableItemsView({ slides, currentIndex, agent }: UnactionableItemsViewProps) {
-  const [snippets, setSnippets] = useState<Map<string, Post>>(new Map());
+export function UnactionableItemsView({ slides, currentIndex }: UnactionableItemsViewProps) {
+  const [snippets] = useState<Map<string, Post>>(new Map());
 
   // ProfileHover state (self-contained, same behavior as chorus hover)
   const [hoveredProfile, setHoveredProfile] = useState<ProfileHoverData | null>(null);
@@ -200,41 +198,7 @@ export function UnactionableItemsView({ slides, currentIndex, agent }: Unactiona
   const profileCacheRef = useRef<Map<string, ProfileHoverData>>(new Map());
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Fetch all post texts on mount (covers all slides)
-  useEffect(() => {
-    if (slides.length === 0) return;
-
-    const allUris = new Set<string>();
-    for (const slide of slides) {
-      for (const item of slide.items) {
-        allUris.add(item.postUri);
-      }
-    }
-
-    const fetchPosts = async () => {
-      const uris = Array.from(allUris);
-      const allSnippets = new Map<string, Post>();
-      for (let i = 0; i < uris.length; i += 25) {
-        const batch = uris.slice(i, i + 25);
-        try {
-          const response = await agent.getPosts({ uris: batch });
-          for (const postView of response.data.posts) {
-            const post = transformPostView(
-              postView as Parameters<typeof transformPostView>[0]
-            );
-            allSnippets.set(post.uri, post);
-          }
-        } catch (err) {
-          console.error('UnactionableItemsView: Failed to fetch posts:', err);
-        }
-      }
-      setSnippets(allSnippets);
-    };
-
-    fetchPosts();
-  }, [slides, agent]);
-
-  // Avatar hover handlers (same pattern as AppLayout chorus hover)
+  // Avatar hover handlers — show basic profile info (no fetch in Phase 0)
   const handleAvatarMouseEnter = useCallback(async (
     actor: NotificationActor,
     event: React.MouseEvent
@@ -260,23 +224,9 @@ export function UnactionableItemsView({ slides, currentIndex, agent }: Unactiona
       displayName: actor.displayName,
       avatar: actor.avatar,
     };
+    profileCacheRef.current.set(actor.did, basicProfile);
     setHoveredProfile(basicProfile);
-
-    try {
-      const response = await agent.getProfile({ actor: actor.did });
-      const fullProfile: ProfileHoverData = {
-        did: response.data.did,
-        handle: response.data.handle,
-        displayName: response.data.displayName,
-        avatar: response.data.avatar,
-        description: response.data.description,
-      };
-      profileCacheRef.current.set(actor.did, fullProfile);
-      setHoveredProfile(fullProfile);
-    } catch {
-      profileCacheRef.current.set(actor.did, basicProfile);
-    }
-  }, [agent]);
+  }, []);
 
   const handleAvatarMouseLeave = useCallback(() => {
     hoverTimeoutRef.current = setTimeout(() => {

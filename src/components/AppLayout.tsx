@@ -724,7 +724,6 @@ export function AppLayout({
                 state={beginningState}
                 advance={onBeginningAdvance}
                 goBack={onBeginningGoBack}
-                agent={agent}
                 setBeginningActions={setBeginningActions}
                 onReplyToPost={onBeginningReply}
               />

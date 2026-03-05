@@ -94,7 +94,7 @@ export function ComposerPanel({
   };
 
   const charCount = text.length;
-  const maxChars = 300; // Bluesky character limit
+  const maxChars = 500; // Mastodon character limit
   const isOverLimit = charCount > maxChars;
   const canSubmit = text.trim().length > 0 && !isOverLimit && !isSubmitting;
 
