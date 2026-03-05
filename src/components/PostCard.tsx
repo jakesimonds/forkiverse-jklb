@@ -254,6 +254,8 @@ export function PostCard({
           <RichText
             text={post.text}
             linkFacets={post.linkFacets}
+            mentionFacets={post.mentionFacets}
+            hashtagFacets={post.hashtagFacets}
             activeUrl={activeUrl}
             className={`${sizeConfig.text} whitespace-pre-wrap break-words leading-relaxed`}
           />

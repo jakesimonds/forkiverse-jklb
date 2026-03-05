@@ -174,6 +174,10 @@ export interface QuotedPost {
   external?: PostExternal;
   /** Rich link facets with position info for highlighting */
   linkFacets?: RichLinkFacet[];
+  /** Mention facets — @user references in text */
+  mentionFacets?: MentionFacet[];
+  /** Hashtag facets — #tag references in text */
+  hashtagFacets?: HashtagFacet[];
 }
 
 /**
@@ -182,6 +186,26 @@ export interface QuotedPost {
  */
 export interface RichLinkFacet {
   url: string;
+  byteStart: number;
+  byteEnd: number;
+}
+
+/**
+ * A mention facet — @user@instance in post text
+ */
+export interface MentionFacet {
+  url: string;
+  handle: string;
+  byteStart: number;
+  byteEnd: number;
+}
+
+/**
+ * A hashtag facet — #tag in post text
+ */
+export interface HashtagFacet {
+  url: string;
+  tag: string;
   byteStart: number;
   byteEnd: number;
 }
@@ -202,6 +226,10 @@ export interface Post {
   nativeUrl?: string;    // Direct URL to this post on its instance
   /** Rich link facets with position info for highlighting */
   linkFacets?: RichLinkFacet[];
+  /** Mention facets — @user references in text */
+  mentionFacets?: MentionFacet[];
+  /** Hashtag facets — #tag references in text */
+  hashtagFacets?: HashtagFacet[];
   replyParent?: {
     uri: string;
     author: PostAuthor;

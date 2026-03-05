@@ -111,6 +111,8 @@ export function QuotedPost({ quote, variant = 'standard', activeUrl, onImageClic
           <RichText
             text={quote.text}
             linkFacets={quote.linkFacets}
+            mentionFacets={quote.mentionFacets}
+            hashtagFacets={quote.hashtagFacets}
             activeUrl={activeUrl}
             className="text-xs whitespace-pre-wrap break-words leading-relaxed"
           />

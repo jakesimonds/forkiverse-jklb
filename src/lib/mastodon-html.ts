@@ -2,21 +2,7 @@
 // Mastodon returns post content as sanitized HTML. This converts it to
 // plain text + facets (links, mentions, hashtags) with byte positions.
 
-import type { RichLinkFacet } from '../types';
-
-export interface MentionFacet {
-  url: string;
-  handle: string; // e.g. "@user@instance.com"
-  byteStart: number;
-  byteEnd: number;
-}
-
-export interface HashtagFacet {
-  url: string;
-  tag: string; // e.g. "#hashtag"
-  byteStart: number;
-  byteEnd: number;
-}
+import type { RichLinkFacet, MentionFacet, HashtagFacet } from '../types';
 
 export interface ParsedContent {
   text: string;

@@ -64,6 +64,8 @@ export function transformStatus(status: MastodonStatus): Post {
     likeUri: status.favourited ? status.id : undefined,
     repostUri: status.reblogged ? status.id : undefined,
     linkFacets: parsed.linkFacets.length > 0 ? parsed.linkFacets : undefined,
+    mentionFacets: parsed.mentionFacets.length > 0 ? parsed.mentionFacets : undefined,
+    hashtagFacets: parsed.hashtagFacets.length > 0 ? parsed.hashtagFacets : undefined,
     replyParent: status.in_reply_to_id
       ? {
           uri: `mastodon:${status.in_reply_to_id}`,

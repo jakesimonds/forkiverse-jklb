@@ -496,7 +496,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-21: Update RichText component for Mastodon facets
+- [x] TASK-21: Update RichText component for Mastodon facets
 
   **Complexity:** Medium
   **File:** `src/components/RichText.tsx`
