@@ -378,7 +378,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-15: Create Mastodon → Post transformer
+- [x] TASK-15: Create Mastodon → Post transformer
 
   **Complexity:** Medium
   **File:** `src/lib/mastodon-transform.ts`
