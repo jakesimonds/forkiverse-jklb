@@ -736,7 +736,7 @@ Jake manually tests. Then we proceed to auth.
 
 ---
 
-- [ ] TASK-34: Wire live public timeline into useFeed
+- [x] TASK-34: Wire live public timeline into useFeed
 
   **Complexity:** Medium
   **File:** `src/hooks/useFeed.ts`

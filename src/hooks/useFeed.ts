@@ -1,6 +1,6 @@
 // useFeed hook - React hook for feed state management
 // Encapsulates feed state and navigation
-// Phase 0: Fetching removed. Empty feed stub. Live feed in Phase 5.
+// Phase 5: Live Mastodon API feed with fixture fallback.
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { Post, FeedItem, FeedSettings } from '../types';
@@ -13,6 +13,7 @@ import {
 import { transformStatus } from '../lib/mastodon-transform';
 import { wrapPostsAsFeedItems, filterRepliesAndCollapseThreads } from '../lib/feed';
 import type { MastodonStatus } from '../lib/mastodon-types';
+import { fetchPublicTimeline, fetchHomeTimeline } from '../lib/mastodon-client';
 import fixtureData from '../lib/mastodon-fixtures.json';
 
 /**
@@ -21,6 +22,7 @@ import fixtureData from '../lib/mastodon-fixtures.json';
 export interface UseFeedParams {
   isAuthenticated: boolean;
   isInitializing: boolean;
+  accessToken?: string | null;
   feedSettings: FeedSettings;
   chorusMemberDids: string[];
   onChorusRefresh?: (state: ChorusState) => void;
@@ -59,7 +61,8 @@ export interface UseFeedReturn {
  */
 export function useFeed({
   isAuthenticated,
-  isInitializing: _isInitializing,
+  isInitializing,
+  accessToken,
   feedSettings: _feedSettings,
   chorusMemberDids: _chorusMemberDids,
   onChorusRefresh,
@@ -67,16 +70,21 @@ export function useFeed({
   // Feed state
   const [feedItems, setFeedItems] = useState<FeedItem[]>([]);
   const [currentItemIndex, setCurrentItemIndex] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
   const [feedError, setFeedError] = useState<string | null>(null);
 
   // Auth state change: reset feed on logout
   const [prevIsAuthenticated, setPrevIsAuthenticated] = useState(isAuthenticated);
+
+  // Fetch live feed from Mastodon API, with fixture fallback
+  const hasFetched = useRef(false);
 
   useEffect(() => {
     if (prevIsAuthenticated && !isAuthenticated) {
       setFeedItems([]);
       setCurrentItemIndex(0);
       setFeedError(null);
+      hasFetched.current = false; // Re-fetch on logout (will get public timeline)
       if (onChorusRefresh) {
         onChorusRefresh(createInitialChorusState());
       }
@@ -85,22 +93,60 @@ export function useFeed({
       setFeedItems([]);
       setCurrentItemIndex(0);
       setFeedError(null);
+      hasFetched.current = false; // Re-fetch on login (will get home timeline)
     }
     setPrevIsAuthenticated(isAuthenticated);
   }, [isAuthenticated, onChorusRefresh, prevIsAuthenticated]);
-
-  // Load fixture data on mount (Phase 2: static data, replaced with live API in Phase 5)
-  const hasLoadedFixtures = useRef(false);
   useEffect(() => {
-    if (hasLoadedFixtures.current) return;
-    hasLoadedFixtures.current = true;
+    // Wait for auth initialization to complete before fetching
+    if (isInitializing) return;
+    if (hasFetched.current) return;
+    hasFetched.current = true;
 
-    const statuses = fixtureData as MastodonStatus[];
-    const posts = statuses.map(transformStatus);
-    const feedItems = wrapPostsAsFeedItems(posts);
-    const filtered = filterRepliesAndCollapseThreads(feedItems);
-    setFeedItems(filtered);
-  }, []);
+    let cancelled = false;
+
+    async function loadFeed() {
+      setIsLoading(true);
+      setFeedError(null);
+
+      try {
+        let statuses: MastodonStatus[];
+
+        if (isAuthenticated && accessToken) {
+          // Authenticated: fetch home timeline (posts from people you follow)
+          statuses = await fetchHomeTimeline(accessToken, { limit: 100 });
+        } else {
+          // Unauthenticated: fetch local public timeline
+          statuses = await fetchPublicTimeline({ local: true, limit: 40 });
+        }
+
+        if (cancelled) return;
+
+        const posts = statuses.map(transformStatus);
+        const items = wrapPostsAsFeedItems(posts);
+        const filtered = filterRepliesAndCollapseThreads(items);
+        setFeedItems(filtered);
+      } catch (err) {
+        if (cancelled) return;
+        console.warn('Live feed fetch failed, falling back to fixtures:', err);
+
+        // Fall back to fixture data
+        const statuses = fixtureData as MastodonStatus[];
+        const posts = statuses.map(transformStatus);
+        const items = wrapPostsAsFeedItems(posts);
+        const filtered = filterRepliesAndCollapseThreads(items);
+        setFeedItems(filtered);
+        setFeedError('Using cached data — live feed unavailable');
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadFeed();
+    return () => { cancelled = true; };
+  }, [isInitializing, isAuthenticated, accessToken]);
 
   // Derived state
   const currentItem = feedItems[currentItemIndex] ?? null;
@@ -143,7 +189,7 @@ export function useFeed({
     // State
     feedItems,
     currentItemIndex,
-    isLoading: false,
+    isLoading,
     error: feedError,
 
     // Derived

@@ -33,6 +33,7 @@ function App() {
     isInitializing,
     isLoading,
     isAuthenticated,
+    session,
     error,
     login,
     logout,
@@ -114,6 +115,7 @@ function App() {
   } = useFeed({
     isAuthenticated,
     isInitializing,
+    accessToken: session?.accessToken,
     feedSettings: settings.feed,
     chorusMemberDids: chorusState.members.map(m => m.did),
     onChorusRefresh: setChorusState,
