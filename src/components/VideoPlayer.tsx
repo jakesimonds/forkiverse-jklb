@@ -31,11 +31,23 @@ const nativeHlsSupported =
   document.createElement('video').canPlayType('application/vnd.apple.mpegurl') !== '';
 
 /**
- * Check if URL is a direct video file (not HLS)
+ * Check if URL is a direct video file (not HLS).
+ * Mastodon serves direct MP4 files, not HLS playlists.
+ * Matches common video extensions and treats any non-HLS URL as direct video.
  */
 function isDirectVideoUrl(url: string): boolean {
   const lower = url.toLowerCase();
-  return lower.endsWith('.mp4') || lower.endsWith('.webm') || lower.endsWith('.mov');
+  // Explicit HLS — not a direct video
+  if (lower.includes('.m3u8')) return false;
+  // Common video file extensions
+  if (lower.endsWith('.mp4') || lower.endsWith('.webm') || lower.endsWith('.mov')) return true;
+  // Mastodon CDN URLs may have query params after extension — check path portion
+  try {
+    const pathname = new URL(url).pathname.toLowerCase();
+    return pathname.endsWith('.mp4') || pathname.endsWith('.webm') || pathname.endsWith('.mov');
+  } catch {
+    return false;
+  }
 }
 
 export function VideoPlayer({

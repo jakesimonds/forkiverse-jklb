@@ -511,7 +511,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-22: Update MediaEmbed and VideoPlayer for Mastodon media
+- [x] TASK-22: Update MediaEmbed and VideoPlayer for Mastodon media
 
   **Complexity:** Low-Medium
   **Files:** `src/components/MediaEmbed.tsx`, `src/components/VideoPlayer.tsx`, `src/components/MediaGrid.tsx`
