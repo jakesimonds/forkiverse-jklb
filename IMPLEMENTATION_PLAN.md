@@ -701,7 +701,7 @@ Jake manually tests. Then we proceed to auth.
 
 ---
 
-- [ ] TASK-32: Update AuthContext for Mastodon sessions
+- [x] TASK-32: Update AuthContext for Mastodon sessions
 
   **Complexity:** Medium
   **File:** `src/lib/AuthContext.tsx`
