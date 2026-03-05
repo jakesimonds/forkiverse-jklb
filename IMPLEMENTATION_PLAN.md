@@ -431,7 +431,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-17: Wire fixture data into useFeed
+- [x] TASK-17: Wire fixture data into useFeed
 
   **Complexity:** Medium
   **File:** `src/hooks/useFeed.ts`, `src/lib/feed.ts`

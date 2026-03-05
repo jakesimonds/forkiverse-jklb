@@ -2,7 +2,7 @@
 // Encapsulates feed state and navigation
 // Phase 0: Fetching removed. Empty feed stub. Live feed in Phase 5.
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import type { Post, FeedItem, FeedSettings } from '../types';
 import { isPostFeedItem } from '../types';
 import { trackPostViewed, untrackPostViewed } from '../lib/session';
@@ -10,6 +10,10 @@ import {
   createInitialChorusState,
   type ChorusState,
 } from '../lib/chorus';
+import { transformStatus } from '../lib/mastodon-transform';
+import { wrapPostsAsFeedItems, filterRepliesAndCollapseThreads } from '../lib/feed';
+import type { MastodonStatus } from '../lib/mastodon-types';
+import fixtureData from '../lib/mastodon-fixtures.json';
 
 /**
  * Parameters for the useFeed hook
@@ -84,6 +88,19 @@ export function useFeed({
     }
     setPrevIsAuthenticated(isAuthenticated);
   }, [isAuthenticated, onChorusRefresh, prevIsAuthenticated]);
+
+  // Load fixture data on mount (Phase 2: static data, replaced with live API in Phase 5)
+  const hasLoadedFixtures = useRef(false);
+  useEffect(() => {
+    if (hasLoadedFixtures.current) return;
+    hasLoadedFixtures.current = true;
+
+    const statuses = fixtureData as MastodonStatus[];
+    const posts = statuses.map(transformStatus);
+    const feedItems = wrapPostsAsFeedItems(posts);
+    const filtered = filterRepliesAndCollapseThreads(feedItems);
+    setFeedItems(filtered);
+  }, []);
 
   // Derived state
   const currentItem = feedItems[currentItemIndex] ?? null;

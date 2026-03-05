@@ -49,7 +49,7 @@ export interface MastodonStatus {
   sensitive: boolean;
   spoiler_text: string;
   media_attachments: MastodonMediaAttachment[];
-  application: MastodonApplication | null;
+  application?: MastodonApplication | null;
   mentions: MastodonMention[];
   tags: MastodonTag[];
   emojis: MastodonEmoji[];
@@ -62,16 +62,16 @@ export interface MastodonStatus {
   card: MastodonCard | null;
   poll: MastodonPoll | null;
   language: string | null;
-  text: string | null; // Plain text (only for own statuses)
-  edited_at: string | null;
-  favourited: boolean | null;
-  reblogged: boolean | null;
-  muted: boolean | null;
-  bookmarked: boolean | null;
-  pinned: boolean | null;
+  text?: string | null; // Plain text (only for own statuses)
+  edited_at?: string | null;
+  favourited?: boolean | null;
+  reblogged?: boolean | null;
+  muted?: boolean | null;
+  bookmarked?: boolean | null;
+  pinned?: boolean | null;
   // Mastodon 4.x quote support
-  quote_id: string | null;
-  quote: MastodonStatus | null;
+  quote_id?: string | null;
+  quote?: MastodonStatus | null;
 }
 
 export interface MastodonMediaAttachment {
