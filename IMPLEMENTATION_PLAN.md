@@ -345,7 +345,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-14: Create HTML-to-text parser for Mastodon content
+- [x] TASK-14: Create HTML-to-text parser for Mastodon content
 
   **Complexity:** Medium (the biggest new thing)
   **File:** `src/lib/mastodon-html.ts`
