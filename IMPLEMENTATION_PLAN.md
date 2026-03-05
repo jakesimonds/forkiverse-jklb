@@ -448,7 +448,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-18: Update embed-utils.ts for Mastodon embeds
+- [x] TASK-18: Update embed-utils.ts for Mastodon embeds
 
   **Complexity:** Medium
   **File:** `src/lib/embed-utils.ts`
