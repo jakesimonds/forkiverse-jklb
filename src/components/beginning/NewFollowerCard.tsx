@@ -27,7 +27,7 @@ interface NewFollowerCardProps {
     like?: () => void;
     boost?: () => void;
     follow?: () => void;
-    viewOnBluesky?: () => void;
+    viewOnNative?: () => void;
   } | null) => void;
 }
 
@@ -102,7 +102,7 @@ export function NewFollowerCard({ follower, index, total, setBeginningActions }:
 
   // Register action handlers with parent for centralized keybinding routing
   useEffect(() => {
-    setBeginningActions?.({ follow: handleFollow, viewOnBluesky: handleViewProfile });
+    setBeginningActions?.({ follow: handleFollow, viewOnNative: handleViewProfile });
     return () => setBeginningActions?.(null);
   }, [handleFollow, handleViewProfile, setBeginningActions]);
 

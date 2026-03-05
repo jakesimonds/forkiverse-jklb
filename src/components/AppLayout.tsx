@@ -22,7 +22,6 @@ import {
   AwardNominationPanel,
   FullscreenMedia,
   PostCard,
-  PDSEventCard,
   ScrollThread,
   PerimeterCell,
   UserWidget,
@@ -53,10 +52,10 @@ import { EndScreenGrid } from './end/EndScreenGrid';
 import { SessionStats } from './end/SessionStats';
 import { EndSubFlowWrapper } from './end/EndSubFlowWrapper';
 import type { ChorusState } from '../lib/chorus';
-import type { Post, FeedItem, Settings, PDSFeedItem, LikedPost, SessionMetrics } from '../types';
-import type { ResolvedFeed } from '../lib/saved-feeds';
+import type { Post, FeedItem, Settings, LikedPost, SessionMetrics } from '../types';
+import type { ResolvedFeed } from '../hooks/useAvailableFeeds';
 import type { ComposerMode } from './ComposerPanel';
-import type { PlayerFMTrack } from '../lib/pds';
+import type { PlayerFMTrack } from './SettingsPanel';
 
 /**
  * Props for the AppLayout component
@@ -80,7 +79,6 @@ export interface AppLayoutProps {
   feedLoading: boolean;
   feedError: string | null;
   currentPost: Post | null;
-  currentPDSRecord: PDSFeedItem | null;
   authorBanner: string | null;
   coverPhotoInFront: boolean;
 
@@ -144,7 +142,7 @@ export interface AppLayoutProps {
     like?: () => void;
     boost?: () => void;
     follow?: () => void;
-    viewOnBluesky?: () => void;
+    viewOnNative?: () => void;
     reply?: () => void;
   } | null) => void;
   /** Reply handler for Beginning post cards — opens composer with the given post */
@@ -155,7 +153,7 @@ export interface AppLayoutProps {
   handleBoost: () => void;
   handleReply: () => void;
   handleFollow: () => void;
-  handleViewOnBluesky: () => void;
+  handleViewOnNative: () => void;
   handleShowHotkeys: () => void;
 
   // Unread notifications (used by Beginning flow)
@@ -269,13 +267,13 @@ function InlineLoginForm({ login, isLoading }: { login: (handle: string) => void
           onChange={(e) => setHandle(e.target.value)}
           onKeyDown={handleKeyDown}
           onFocus={onFocus}
-          placeholder="alice.bsky.social"
+          placeholder="user@theforkiverse.com"
           disabled={isLoading}
           autoComplete="off"
           className="w-full px-2 py-1 rounded text-sm bg-white/10 border border-[var(--memphis-cyan)] text-white placeholder-white/40 focus:outline-none focus:border-[var(--memphis-pink)] disabled:opacity-50"
         />
         <span className="text-[9px] text-[var(--memphis-text-muted)] leading-tight">
-          your <a href="https://internethandle.org/" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--memphis-cyan)]">internet handle</a> (Bluesky account)
+          your <a href="https://internethandle.org/" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--memphis-cyan)]">internet handle</a> (Mastodon account)
         </span>
 
         {/* Typeahead dropdown - portaled to body so it escapes overflow:hidden parents */}
@@ -339,7 +337,6 @@ export function AppLayout({
   feedLoading,
   feedError,
   currentPost,
-  currentPDSRecord,
   authorBanner,
   coverPhotoInFront,
   threadPosts,
@@ -386,7 +383,7 @@ export function AppLayout({
   handleBoost,
   handleReply,
   handleFollow,
-  handleViewOnBluesky: _handleViewOnBluesky,
+  handleViewOnNative: _handleViewOnNative,
   handleShowHotkeys,
   clearUnreadNotifications: _clearUnreadNotifications,
   onReplyNotificationClick: _onReplyNotificationClick,
@@ -408,7 +405,7 @@ export function AppLayout({
   isFocusedOnQuote = false,
 }: AppLayoutProps) {
   // Get auth state for conditional rendering
-  const { agent, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   // Profile hover state
   const [hoveredProfile, setHoveredProfile] = useState<ProfileHoverData | null>(null);
@@ -552,30 +549,10 @@ export function AppLayout({
     };
     setHoveredProfile(basicProfile);
 
-    // Fetch full profile (including description/website) if agent is available
-    if (agent) {
-      try {
-        const response = await agent.getProfile({ actor: member.did });
-        const fullProfile: ProfileHoverData = {
-          did: response.data.did,
-          handle: response.data.handle,
-          displayName: response.data.displayName,
-          avatar: response.data.avatar,
-          description: response.data.description,
-        };
-        // Cache the profile
-        profileCacheRef.current.set(member.did, fullProfile);
-        setHoveredProfile(fullProfile);
-      } catch (error) {
-        console.error('Failed to fetch profile for hover:', error);
-        // Keep showing basic profile on error
-        profileCacheRef.current.set(member.did, basicProfile);
-      }
-    } else {
-      // No agent, just cache the basic profile
-      profileCacheRef.current.set(member.did, basicProfile);
-    }
-  }, [agent]);
+    // Phase 0: No profile fetching. Cache the basic profile.
+    // Phase 9 (TASK-51) will fetch full Mastodon profiles.
+    profileCacheRef.current.set(member.did, basicProfile);
+  }, []);
 
   // Handle mouse leave on a chorus avatar
   const handleAvatarMouseLeave = useCallback(() => {
@@ -703,7 +680,7 @@ export function AppLayout({
       case 'reply-to-user':
       case 'mention':
       case 'quote-post':
-        return agent ? (
+        return (
           <>
             {/* Cover photo — fills the stage, same pattern as Middle */}
             {beginningBanner && (
@@ -728,7 +705,7 @@ export function AppLayout({
               />
             </div>
           </>
-        ) : null;
+        );
 
       case 'middle-card':
         return (
@@ -783,12 +760,6 @@ export function AppLayout({
                   onImageClick={toggleFullscreen}
                   activeUrl={activeUrl}
                   isFocusedOnQuote={isFocusedOnQuote}
-                />
-              ) : currentPDSRecord ? (
-                <PDSEventCard
-                  record={currentPDSRecord.record}
-                  handle={currentPDSRecord.authorHandle}
-                  isFocused={true}
                 />
               ) : (
                 <div className="h-full flex items-center justify-center">
@@ -968,7 +939,7 @@ export function AppLayout({
                 onMouseLeave={handleAvatarMouseLeave}
               >
                 <PerimeterCell
-                  onClick={() => window.open(`https://bsky.app/profile/${member.handle}`, '_blank')}
+                  onClick={() => window.open(`https://theforkiverse.com/@${member.handle}`, '_blank')}
                   title={`@${member.handle}${member.interactionType ? ` (${member.interactionType})` : ''}${isNewest ? ' (newest!)' : ''}`}
                   className={`!p-0 overflow-hidden ${
                     isNewest
@@ -1015,7 +986,7 @@ export function AppLayout({
                 onMouseLeave={handleAvatarMouseLeave}
               >
                 <PerimeterCell
-                  onClick={() => window.open(`https://bsky.app/profile/${member.handle}`, '_blank')}
+                  onClick={() => window.open(`https://theforkiverse.com/@${member.handle}`, '_blank')}
                   title={`@${member.handle}${member.interactionType ? ` (${member.interactionType})` : ''}${isNewest ? ' (newest!)' : ''}`}
                   className={`!p-0 overflow-hidden ${
                     isNewest

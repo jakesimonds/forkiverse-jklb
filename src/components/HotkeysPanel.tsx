@@ -27,7 +27,7 @@ const HOTKEY_CATEGORIES: HotkeyCategory[] = [
       { key: 'k / ↑', description: 'previous' },
       { key: 'l', description: 'like / unlike' },
       { key: 'b', description: 'boost / un-boost' },
-      { key: 'v', description: 'view on bluesky (seriously! jklb.social is not and never will be feature complete. I use v to view on bluesky all the time!)', wide: true },
+      { key: 'v', description: 'view on Mastodon', wide: true },
     ],
   },
   {

@@ -11,8 +11,7 @@ import type { PostExternal } from '../types';
 import { isTenorUrl, getTenorVideoFromEmbed } from './tenor';
 
 /**
- * Extract the rkey (post ID) from an AT URI
- * Format: at://did:plc:xxx/app.bsky.feed.post/rkey
+ * Extract the last path segment from a URI (post ID / rkey)
  */
 export function extractRkey(uri: string): string | null {
   const parts = uri.split('/');
@@ -20,12 +19,12 @@ export function extractRkey(uri: string): string | null {
 }
 
 /**
- * Build the bsky.app URL for a post
+ * Build the native URL for a post on its instance.
+ * Phase 1+ will populate Post.url from the Mastodon API directly.
+ * For now, returns null (no URL available from stub data).
  */
-export function buildBskyPostUrl(handle: string, uri: string): string | null {
-  const rkey = extractRkey(uri);
-  if (!rkey) return null;
-  return `https://bsky.app/profile/${handle}/post/${rkey}`;
+export function buildNativePostUrl(_handle: string, _uri: string): string | null {
+  return null;
 }
 
 /**
@@ -87,7 +86,7 @@ export interface LinkInfo {
   url: string;
   /** Where this link appears */
   location: 'main-external' | 'main-text' | 'quote-external' | 'quote-text';
-  /** For text links: byte positions for highlighting (UTF-8 offsets from AT Proto) */
+  /** For text links: byte positions for highlighting */
   byteStart?: number;
   byteEnd?: number;
 }

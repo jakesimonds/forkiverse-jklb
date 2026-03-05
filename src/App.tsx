@@ -107,7 +107,6 @@ function App() {
     isLoading: feedLoading,
     error: feedError,
     currentPost,
-    currentPDSRecord,
     goToNextPost: feedGoToNext,
     goToPreviousPost: feedGoToPrev,
     setFeedItems,
@@ -193,7 +192,7 @@ function App() {
     hasFirstPost: feedItems.length > 0,
   });
 
-  // Available feeds for settings dropdown (fetched from user's Bluesky preferences)
+  // Available feeds for settings dropdown (fetched from user's Mastodon preferences)
   const availableFeeds = useAvailableFeeds({ isAuthenticated });
 
   // Fetch current post author's banner/cover image (not included in feed API)
@@ -310,13 +309,13 @@ function App() {
     }
   }, [isInThreadView, exitThreadView, showLoginModal, showLoginPrompt, viewState.panel, closePanel, setStage, currentItemIndex, setComposerTarget]);
 
-  // Ref for beginning component action handlers (like/boost/follow/viewOnBluesky/reply)
+  // Ref for beginning component action handlers (like/boost/follow/viewOnNative/reply)
   // Beginning components register their handlers here; useKeybindings routes through it
   const beginningActionRef = useRef<{
     like?: () => void;
     boost?: () => void;
     follow?: () => void;
-    viewOnBluesky?: () => void;
+    viewOnNative?: () => void;
     reply?: () => void;
   }>({});
 
@@ -324,7 +323,7 @@ function App() {
     like?: () => void;
     boost?: () => void;
     follow?: () => void;
-    viewOnBluesky?: () => void;
+    viewOnNative?: () => void;
     reply?: () => void;
   } | null) => {
     beginningActionRef.current = actions ?? {};
@@ -813,28 +812,24 @@ function App() {
   }, [currentLinks.length]);
 
   /**
-   * Handle view on Bluesky button press ('v' key)
+   * Handle view on Mastodon button press ('v' key)
    */
-  const handleViewOnBluesky = useCallback(() => {
-    const extractRkey = (uri: string): string | null => {
-      const parts = uri.split('/');
-      return parts.length > 0 ? parts[parts.length - 1] : null;
-    };
-    const buildBskyUrl = (handle: string, uri: string): string | null => {
-      const rkey = extractRkey(uri);
-      if (!rkey) return null;
-      return `https://bsky.app/profile/${handle}/post/${rkey}`;
+  const handleViewOnNative = useCallback(() => {
+    // Phase 1+ will populate Post with a native URL from the Mastodon API.
+    // For now, construct a Forkiverse URL from the handle.
+    const buildNativeUrl = (handle: string, _uri: string): string | null => {
+      return `https://theforkiverse.com/@${handle}`;
     };
 
     let url: string | null = null;
     if (focusTarget === 'main') {
       if (currentPost) {
-        url = buildBskyUrl(currentPost.author.handle, currentPost.uri);
+        url = buildNativeUrl(currentPost.author.handle, currentPost.uri);
       }
     } else if (focusTarget === 'quote') {
       const quotedPost = currentPost?.embed?.record;
       if (quotedPost) {
-        url = buildBskyUrl(quotedPost.author.handle, quotedPost.uri);
+        url = buildNativeUrl(quotedPost.author.handle, quotedPost.uri);
       }
     }
     if (url) {
@@ -928,9 +923,9 @@ function App() {
     onFollow: currentPhase === 'beginning'
       ? () => beginningActionRef.current.follow?.()
       : (currentPhase === 'middle' || currentPhase === 'end') ? handleFollow : undefined,
-    onViewOnBluesky: currentPhase === 'beginning'
-      ? () => beginningActionRef.current.viewOnBluesky?.()
-      : handleViewOnBluesky,
+    onViewOnNative: currentPhase === 'beginning'
+      ? () => beginningActionRef.current.viewOnNative?.()
+      : handleViewOnNative,
     onReply: currentPhase === 'beginning'
       ? () => beginningActionRef.current.reply?.()
       : (currentPhase === 'middle' || currentPhase === 'end') ? handleReply : undefined,
@@ -1032,7 +1027,6 @@ function App() {
       feedLoading={feedLoading}
       feedError={feedError}
       currentPost={currentPost}
-      currentPDSRecord={currentPDSRecord}
       authorBanner={authorBanner}
       coverPhotoInFront={coverPhotoInFront}
       // Thread state
@@ -1105,7 +1099,7 @@ function App() {
       handleBoost={handleBoost}
       handleReply={handleReply}
       handleFollow={handleFollow}
-      handleViewOnBluesky={handleViewOnBluesky}
+      handleViewOnNative={handleViewOnNative}
       handleShowHotkeys={handleShowHotkeys}
       // Unread notifications (kept for Beginning flow)
       clearUnreadNotifications={clearUnreadNotifications}

@@ -62,8 +62,8 @@ interface UseKeybindingsOptions {
   onUnfollow?: () => void;
   /** f — follow/unfollow */
   onFollow?: () => void;
-  /** v — view on Bluesky */
-  onViewOnBluesky?: () => void;
+  /** v — view on Mastodon */
+  onViewOnNative?: () => void;
   /** Space — toggle hotkeys panel */
   onShowHotkeys?: () => void;
   /** s — toggle settings panel */
@@ -118,7 +118,7 @@ export function useKeybindings(options: UseKeybindingsOptions): void {
     onUnfocusQuote,
     onUnfollow,
     onFollow,
-    onViewOnBluesky,
+    onViewOnNative,
     onShowHotkeys,
     onSettings,
     onQuote,
@@ -346,7 +346,7 @@ export function useKeybindings(options: UseKeybindingsOptions): void {
           if (onFollow) { event.preventDefault(); onFollow(); }
           break;
         case 'v':
-          if (onViewOnBluesky) { event.preventDefault(); onViewOnBluesky(); }
+          if (onViewOnNative) { event.preventDefault(); onViewOnNative(); }
           break;
         case 'u':
           if (onUnfollow) { event.preventDefault(); onUnfollow(); }
@@ -358,7 +358,7 @@ export function useKeybindings(options: UseKeybindingsOptions): void {
      onDrillIn, onToggleFullscreen, onEnterThreadView, onExitThreadView,
      onExitFullscreen, onEscape, onClosePanel,
      onLike, onReply, onBoost, onQuote, onOpen, onCycleLink, onFocusQuote, onUnfocusQuote, onUnfollow, onFollow,
-     onViewOnBluesky, onShowHotkeys, onSettings, onSavePost,
+     onViewOnNative, onShowHotkeys, onSettings, onSavePost,
      onToggleCoverPhoto, onEnd]
   );
 

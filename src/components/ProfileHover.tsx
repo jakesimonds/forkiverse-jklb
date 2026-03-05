@@ -13,10 +13,9 @@ import React from 'react';
  *   - URLs and @mentions are clickable (TASK-PROFILE-06)
  *
  * Handle click behavior (TASK-PROFILE-04):
- * - Custom domain handles (e.g. @tynanpurdy.com) → https://{handle}
- * - .bsky.social handles → bsky.app/profile/{handle}
+ * - Links to Mastodon profile on the user's instance
  *
- * Avatar is clickable → links to bsky.app/profile/{handle}
+ * Avatar is clickable → links to Mastodon profile
  *
  * Memphis styling with navy background, pink/cyan accents.
  * Positioned near trigger element (positioning handled by parent).
@@ -100,15 +99,11 @@ export function calculateHoverPosition(
 
 /**
  * Derive a URL from the user's handle.
- * - Custom domain handles (not .bsky.social) → https://{handle}
- * - .bsky.social handles → https://bsky.app/profile/{handle}
+ * For now, always link to theforkiverse.com profile.
+ * Phase 9 (TASK-51) will handle multi-instance profiles properly.
  */
 function getHandleUrl(handle: string): string {
-  if (handle.endsWith('.bsky.social')) {
-    return `https://bsky.app/profile/${handle}`;
-  }
-  // Custom domain - link directly to their website
-  return `https://${handle}`;
+  return `https://theforkiverse.com/@${handle}`;
 }
 
 /**
@@ -118,7 +113,7 @@ function getHandleUrl(handle: string): string {
  * a domain gets linked (e.g., "schage.town" becomes a link). Better to
  * accidentally make a fake link than miss a legit one.
  *
- * @mentions link to bsky.app/profile/{handle}
+ * @mentions link to Mastodon profile
  */
 function parseBioText(text: string): React.ReactNode[] {
   // Combined regex to match:
@@ -144,12 +139,12 @@ function parseBioText(text: string): React.ReactNode[] {
     const isMention = match[1] !== undefined;
 
     if (isMention) {
-      // @mention - link to bsky profile
+      // @mention - link to Mastodon profile
       const handle = fullMatch.slice(1); // Remove the @
       result.push(
         <a
           key={`mention-${keyIndex++}`}
-          href={`https://bsky.app/profile/${handle}`}
+          href={`https://theforkiverse.com/@${handle}`}
           target="_blank"
           rel="noopener noreferrer"
           className="text-[var(--memphis-cyan)] hover:text-[var(--memphis-pink)] transition-colors"
@@ -212,10 +207,10 @@ export function ProfileHover({
 
   const { handle, displayName, avatar, description, website } = profile;
 
-  // Bluesky profile URL for avatar link
-  const bskyProfileUrl = `https://bsky.app/profile/${handle}`;
+  // Mastodon profile URL for avatar link
+  const profileUrl = `https://theforkiverse.com/@${handle}`;
 
-  // Derive handle URL: custom domain → their website, .bsky.social → bsky profile
+  // Derive handle URL
   // Allow explicit website prop to override the derived URL
   const handleUrl = website || getHandleUrl(handle);
 
@@ -235,13 +230,13 @@ export function ProfileHover({
     >
       {/* Header: Avatar + Name/Handle */}
       <div className="flex items-start gap-3 mb-3">
-        {/* Avatar - clickable to bsky profile */}
+        {/* Avatar - clickable to Mastodon profile */}
         <a
-          href={bskyProfileUrl}
+          href={profileUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="flex-shrink-0 hover:opacity-80 transition-opacity"
-          title={`View @${handle} on Bluesky`}
+          title={`View @${handle} on Mastodon`}
         >
           {avatar ? (
             <img
@@ -265,7 +260,7 @@ export function ProfileHover({
             {displayName || handle}
           </p>
 
-          {/* Handle - always clickable, links to derived URL (custom domain or bsky profile) */}
+          {/* Handle - always clickable, links to Mastodon profile */}
           <a
             href={handleUrl}
             target="_blank"

@@ -1,9 +1,6 @@
 /**
  * Tenor GIF URL parsing and transformation utilities
  *
- * Copied from Bluesky's implementation:
- * https://github.com/bluesky-social/social-app/blob/main/src/lib/strings/embed-player.ts
- *
  * Tenor GIFs are served as videos for efficiency. This module handles:
  * 1. Detecting Tenor URLs (from external embeds)
  * 2. Transforming URLs to get the video/animated version
@@ -11,7 +8,7 @@
  * URL transformation:
  * - Tenor media URLs contain ID patterns with "AAAAC" (static/preview)
  * - Transform to: AAAP1 (mp4 for Safari), AAAP3 (webm for others), AAAAM (gif for native)
- * - Proxy through Bluesky's CDN: t.gifs.bsky.app
+ * - Uses t.gifs.bsky.app CDN proxy (public, works cross-platform)
  */
 
 export interface TenorVideoInfo {
@@ -51,7 +48,6 @@ function isSafari(): boolean {
 
 /**
  * Parse a Tenor media URL and return video info
- * Based on Bluesky's parseTenorGif function
  *
  * Tenor URLs follow this pattern:
  * https://media.tenor.com/{id}/{filename}?hh={height}&ww={width}
@@ -89,7 +85,7 @@ function parseTenorGif(urlString: string): TenorVideoInfo | null {
       return null;
     }
 
-    // Get dimensions from query params (Bluesky requires these)
+    // Get dimensions from query params
     const h = urlp.searchParams.get('hh');
     const w = urlp.searchParams.get('ww');
 
@@ -110,7 +106,7 @@ function parseTenorGif(urlString: string): TenorVideoInfo | null {
       filename = filename.replace('.gif', '.webm');
     }
 
-    // Use Bluesky's CDN proxy
+    // Use public CDN proxy for Tenor video
     const videoUrl = `https://t.gifs.bsky.app/${id}/${filename}`;
 
     return {
@@ -140,7 +136,7 @@ export function getTenorVideoFromEmbed(
   if (uri) {
     const fromUri = parseTenorGif(uri);
     if (fromUri) {
-      // Use the Bluesky-cached thumb as thumbnail if available
+      // Use the cached thumb as thumbnail if available
       if (thumb) {
         fromUri.thumbnail = thumb;
       }

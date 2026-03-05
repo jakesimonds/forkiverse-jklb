@@ -1,11 +1,10 @@
 // useFeed hook - React hook for feed state management
 // Encapsulates feed state and navigation
-// Phase 0: AT Proto fetching removed. Empty feed stub. Live feed in Phase 5.
+// Phase 0: Fetching removed. Empty feed stub. Live feed in Phase 5.
 
 import { useState, useCallback, useEffect } from 'react';
 import type { Post, FeedItem, FeedSettings } from '../types';
-import { isPostFeedItem, isPDSFeedItem } from '../types';
-import type { PDSFeedItem } from '../types';
+import { isPostFeedItem } from '../types';
 import { trackPostViewed, untrackPostViewed } from '../lib/session';
 import {
   createInitialChorusState,
@@ -36,7 +35,6 @@ export interface UseFeedReturn {
   // Derived
   currentItem: FeedItem | null;
   currentPost: Post | null;
-  currentPDSRecord: PDSFeedItem | null;
 
   // Navigation (raw - App.tsx wraps with thread logic)
   goToNextPost: () => void;
@@ -90,7 +88,6 @@ export function useFeed({
   // Derived state
   const currentItem = feedItems[currentItemIndex] ?? null;
   const currentPost = currentItem && isPostFeedItem(currentItem) ? currentItem.post : null;
-  const currentPDSRecord = currentItem && isPDSFeedItem(currentItem) ? currentItem : null;
 
   // =========================================================================
   // Navigation Callbacks (raw - caller wraps with thread view logic)
@@ -135,7 +132,6 @@ export function useFeed({
     // Derived
     currentItem,
     currentPost,
-    currentPDSRecord,
 
     // Navigation
     goToNextPost,

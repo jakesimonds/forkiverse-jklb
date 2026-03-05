@@ -1,13 +1,13 @@
 /**
  * MiniPostCard - A tiny, text-only post card for likes/boosts notifications.
  *
- * Shows: author name, handle, timestamp, post text, view-on-Bluesky link.
+ * Shows: author name, handle, timestamp, post text, view-on-Mastodon link.
  * Hides: avatar, images, video, media, follow/like/boost/reply buttons, J/K arrows.
  * Quoted posts are collapsed to a single attribution line.
  */
 
 import type { Post } from '../types';
-import { formatRelativeTime, buildBskyPostUrl } from '../lib/post-utils';
+import { formatRelativeTime, buildNativePostUrl } from '../lib/post-utils';
 
 interface MiniPostCardProps {
   post: Post;
@@ -16,7 +16,7 @@ interface MiniPostCardProps {
 
 export function MiniPostCard({ post, accentColor }: MiniPostCardProps) {
   const formattedTime = formatRelativeTime(post.indexedAt);
-  const bskyUrl = buildBskyPostUrl(post.author.handle, post.uri);
+  const nativeUrl = buildNativePostUrl(post.author.handle, post.uri);
 
   const quotedPost = post.embed?.record;
   const external = post.embed?.external;
@@ -42,14 +42,14 @@ export function MiniPostCard({ post, accentColor }: MiniPostCardProps) {
           </span>
         </div>
 
-        {/* View on Bluesky */}
-        {bskyUrl && (
+        {/* View on Mastodon */}
+        {nativeUrl && (
           <a
-            href={bskyUrl}
+            href={nativeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-0.5 text-[10px] text-white/40 hover:text-[var(--memphis-cyan)] transition-colors cursor-pointer flex-shrink-0"
-            title="View on Bluesky (v)"
+            title="View on Mastodon (v)"
             onClick={(e) => e.stopPropagation()}
           >
             <span>↗</span>

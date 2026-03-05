@@ -2,7 +2,7 @@
  * PostFooter - Action buttons for posts with hotkey indicators
  */
 
-import { buildBskyPostUrl } from '../lib/post-utils';
+import { buildNativePostUrl } from '../lib/post-utils';
 
 interface PostFooterProps {
   uri: string;
@@ -13,7 +13,7 @@ interface PostFooterProps {
 }
 
 export function PostFooter({ uri, handle, isLiked, isReposted, isFocused }: PostFooterProps) {
-  const bskyUrl = buildBskyPostUrl(handle, uri);
+  const nativeUrl = buildNativePostUrl(handle, uri);
 
   return (
     <footer className="flex items-center gap-4 sm:gap-6 px-2 sm:px-3 py-1.5 sm:py-2 border-t border-white/10 flex-shrink-0">
@@ -49,13 +49,13 @@ export function PostFooter({ uri, handle, isLiked, isReposted, isFocused }: Post
         <span className="font-mono text-xs opacity-60">r</span>
       </span>
 
-      {bskyUrl && (
+      {nativeUrl && (
         <a
-          href={bskyUrl}
+          href={nativeUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-1 text-sm text-white/40 hover:text-[var(--memphis-cyan)] transition-colors cursor-pointer"
-          title="View on Bluesky (v)"
+          title="View on Mastodon (v)"
           onClick={(e) => e.stopPropagation()}
         >
           <span>↗</span>

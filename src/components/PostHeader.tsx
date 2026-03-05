@@ -3,7 +3,7 @@
  */
 
 import type { PostAuthor } from '../types';
-import { formatRelativeTime, buildBskyPostUrl } from '../lib/post-utils';
+import { formatRelativeTime, buildNativePostUrl } from '../lib/post-utils';
 
 interface PostHeaderProps {
   author: PostAuthor;
@@ -26,7 +26,7 @@ interface PostHeaderProps {
 export function PostHeader({ author, indexedAt, hideAvatar = false, compact = false, uri, isLiked, isReposted, isFollowing, isFocused, onFollow, onLike, onBoost, onReply }: PostHeaderProps) {
   const formattedTime = formatRelativeTime(indexedAt);
   const showActions = uri !== undefined;
-  const bskyUrl = showActions ? buildBskyPostUrl(author.handle, uri) : null;
+  const nativeUrl = showActions ? buildNativePostUrl(author.handle, uri) : null;
   const btnSize = compact ? 'text-[9px]' : 'text-xs';
 
   return (
@@ -109,13 +109,13 @@ export function PostHeader({ author, indexedAt, hideAvatar = false, compact = fa
               <span className="font-mono opacity-60">r</span>
             </button>
 
-            {bskyUrl && (
+            {nativeUrl && (
               <a
-                href={bskyUrl}
+                href={nativeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`flex items-center gap-0.5 ${btnSize} text-white/40 hover:text-[var(--memphis-cyan)] transition-colors cursor-pointer`}
-                title="View on Bluesky (v)"
+                title="View on Mastodon (v)"
                 onClick={(e) => e.stopPropagation()}
               >
                 <span>↗</span>
@@ -134,7 +134,7 @@ export function PostHeader({ author, indexedAt, hideAvatar = false, compact = fa
       {/* Avatar - only shown when not hidden (narrow screens or when sidebar isn't used) */}
       {!hideAvatar && (
         <a
-          href={`https://bsky.app/profile/${author.handle}`}
+          href={`https://theforkiverse.com/@${author.handle}`}
           target="_blank"
           rel="noopener noreferrer"
           className="flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"

@@ -87,7 +87,7 @@ export function LoginModal({ onLogin, isLoading = false, error = null }: LoginMo
               onChange={(e) => setHandle(e.target.value)}
               onKeyDown={handleKeyDown}
               onFocus={onFocus}
-              placeholder="alice.bsky.social"
+              placeholder="user@theforkiverse.com"
               disabled={isLoading}
               autoFocus
               autoComplete="off"

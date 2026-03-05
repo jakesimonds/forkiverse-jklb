@@ -2,7 +2,6 @@
 export { LoginModal } from './LoginModal';
 export { SunsetPage } from './SunsetPage';
 export { PostCard } from './PostCard';
-export { PDSEventCard } from './PDSEventCard';
 export { ContentPanel } from './ContentPanel';
 export { ScrollThread } from './ScrollThread';
 export { ComposerPanel } from './ComposerPanel';

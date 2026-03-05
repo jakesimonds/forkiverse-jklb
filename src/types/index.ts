@@ -1,6 +1,6 @@
 export type { ViewState, StageView, PanelView } from './viewState';
 
-// TypeScript type definitions for russAbbot
+// TypeScript type definitions for Forkiverse JKLB
 
 /**
  * Session Tracking Types
@@ -44,7 +44,7 @@ export interface Session {
  */
 export interface FeedSettings {
   chorusEnabled: boolean;
-  algoFeed: string | null;  // AT URI or null for "Chronological"
+  algoFeed: string | null;  // Feed type or null for "Chronological"
   atmosphereEnabled: boolean;  // Show Atmosphere Report (chorus members' PDS activity)
   coverPhotoEnabled: boolean;  // Show author's cover/banner photo behind post card
   coverPhotoPosition: 'top' | 'bottom' | 'tile';  // Pin cover photo to top, bottom, or tile to fill screen
@@ -92,7 +92,7 @@ export type ChorusInteractionType = 'like' | 'follow' | 'repost' | 'quote' | 're
 
 export interface ChorusMember {
   did: string;           // Unique identifier
-  handle: string;        // e.g., "alice.bsky.social"
+  handle: string;        // e.g., "alice@theforkiverse.com"
   displayName?: string;  // e.g., "Alice"
   avatar?: string;       // Avatar URL
   enteredAt: number;     // Timestamp when member entered chorus (for FIFO eviction)
@@ -101,18 +101,17 @@ export interface ChorusMember {
 
 /**
  * Authentication Types
- * Session and user profile data for ATProtocol auth
+ * Session and user profile data for Mastodon OAuth
  */
 export interface AuthSession {
-  did: string;
+  accountId: string;
   handle: string;
-  accessJwt: string;
-  refreshJwt: string;
-  pdsUrl: string;
+  accessToken: string;
+  instanceUrl: string;
 }
 
 export interface UserProfile {
-  did: string;
+  accountId: string;
   handle: string;
   displayName?: string;
   avatar?: string;
@@ -130,7 +129,7 @@ export interface PostAuthor {
   avatar?: string;
   banner?: string;         // Profile cover/banner image URL
   isFollowing?: boolean;   // True if authenticated user follows this author
-  followUri?: string;      // AT URI of follow record (needed for unfollow)
+  followUri?: string;      // Follow relationship ID (needed for unfollow)
 }
 
 export interface PostEmbed {
@@ -177,7 +176,7 @@ export interface QuotedPost {
 
 /**
  * A link facet with position info for text highlighting
- * byteStart/byteEnd are UTF-8 byte offsets from AT Proto
+ * byteStart/byteEnd are character offsets into the text
  */
 export interface RichLinkFacet {
   url: string;
@@ -241,76 +240,40 @@ export interface FeedState {
  */
 
 /**
- * Known Feed Generator URIs
- */
-export const KNOWN_FEEDS = {
-  FOR_YOU: 'at://did:plc:3guzzweuqraryl3rdkimjamk/app.bsky.feed.generator/for-you',
-  WHATS_HOT: 'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/whats-hot',
-  DISCOVER: 'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/discover',
-} as const;
-
-/**
  * LocalStorage Keys
  */
 export const STORAGE_KEYS = {
-  SESSION: 'russabbot_session',
-  SETTINGS: 'russabbot_settings',
-  CURRENT_SESSION: 'russabbot_current_session',
-  SESSIONS: 'russabbot_sessions',
-  NOTIFICATIONS_SEEN_AT: 'russabbot_notifications_seen_at',
-  SAVED_FEEDS: 'russabbot_saved_feeds',
+  SESSION: 'forkiverse_session',
+  SETTINGS: 'forkiverse_settings',
+  CURRENT_SESSION: 'forkiverse_current_session',
+  SESSIONS: 'forkiverse_sessions',
+  NOTIFICATIONS_SEEN_AT: 'forkiverse_notifications_seen_at',
+  SAVED_FEEDS: 'forkiverse_saved_feeds',
 } as const;
 
 /**
  * Feed Item Types
- * Used for the unified feed that includes both Posts and PDS records
  */
-
-/**
- * A wrapped PDS record for display in the feed
- * Includes the record itself plus metadata for display
- */
-export interface PDSFeedItem {
-  type: 'pds-record';
-  uri: string;           // AT URI for deduplication
-  indexedAt: string;     // For sorting
-  record: {
-    uri: string;
-    cid: string;
-    collection: string;
-    createdAt: string;
-    record: unknown;
-  };
-  authorHandle: string;  // Handle for display in PDSEventCard
-}
 
 /**
  * A regular post in the feed (wrapper for type discrimination)
  */
 export interface PostFeedItem {
   type: 'post';
-  uri: string;           // AT URI for deduplication
+  uri: string;           // Post ID for deduplication
   indexedAt: string;     // For sorting
   post: Post;
 }
 
 /**
  * Union type for items that can appear in the feed
- * Either a regular Bluesky post or a PDS record
  */
-export type FeedItem = PostFeedItem | PDSFeedItem;
+export type FeedItem = PostFeedItem;
 
 /**
  * Type guard to check if a feed item is a Post
  */
 export function isPostFeedItem(item: FeedItem): item is PostFeedItem {
   return item.type === 'post';
-}
-
-/**
- * Type guard to check if a feed item is a PDS record
- */
-export function isPDSFeedItem(item: FeedItem): item is PDSFeedItem {
-  return item.type === 'pds-record';
 }
 

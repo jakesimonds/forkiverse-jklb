@@ -23,7 +23,7 @@ interface BeginningViewProps {
     like?: () => void;
     boost?: () => void;
     follow?: () => void;
-    viewOnBluesky?: () => void;
+    viewOnNative?: () => void;
     reply?: () => void;
   } | null) => void;
   /** Reply handler — opens composer with the given post */

@@ -168,7 +168,7 @@ export function PostCard({
       {/* Avatar sidebar - only on wide screens, with thread-aware sizing */}
       {isWideViewport && (!isInThread || showAvatarInThread) && (
         <a
-          href={`https://bsky.app/profile/${post.author.handle}`}
+          href={`https://theforkiverse.com/@${post.author.handle}`}
           target="_blank"
           rel="noopener noreferrer"
           className={`flex-shrink-0 border-r border-white/10 flex items-start cursor-pointer hover:opacity-80 transition-opacity ${
@@ -316,7 +316,7 @@ export function PostCard({
         {/* Uses flex-shrink so avatar compresses before header disappears */}
         {!isWideViewport && (!isInThread || showAvatarInThread) && (
           <a
-            href={`https://bsky.app/profile/${post.author.handle}`}
+            href={`https://theforkiverse.com/@${post.author.handle}`}
             target="_blank"
             rel="noopener noreferrer"
             className={`flex justify-center border-t border-white/10 cursor-pointer hover:opacity-80 transition-opacity flex-shrink ${

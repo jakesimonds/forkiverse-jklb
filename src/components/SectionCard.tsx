@@ -8,7 +8,7 @@
 
 import { useEffect, useCallback, useState } from 'react';
 import { useSettings } from '../lib/SettingsContext';
-import type { ResolvedFeed } from '../lib/saved-feeds';
+import type { ResolvedFeed } from '../hooks/useAvailableFeeds';
 
 interface SectionCardProps {
   section: 'beginning' | 'middle' | 'end';
@@ -134,10 +134,8 @@ function MiddleControls({ availableFeeds }: { availableFeeds: ResolvedFeed[] }) 
           }}
         >
           <option value="__chronological__">Chronological</option>
-          {availableFeeds
-            .filter(f => f.type !== 'timeline')
-            .map(f => (
-              <option key={f.id} value={f.value}>
+          {availableFeeds.map(f => (
+              <option key={f.uri} value={f.uri}>
                 {f.displayName}
               </option>
             ))}

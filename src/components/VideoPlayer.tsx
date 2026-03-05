@@ -2,7 +2,7 @@
  * VideoPlayer - Video player component supporting HLS and direct video files
  *
  * Features:
- * - HLS stream support via hls.js (for Bluesky native videos)
+ * - HLS stream support via hls.js
  * - Direct MP4/WebM support (for Tenor GIFs and other direct videos)
  * - Native playback fallback for Safari (which has native HLS)
  * - Autoplay when visible (muted by default for browser autoplay policies)

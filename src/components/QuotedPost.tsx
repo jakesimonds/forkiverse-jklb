@@ -66,7 +66,7 @@ export function QuotedPost({ quote, variant = 'standard', activeUrl, onImageClic
       <div className={headerClass}>
         {/* Avatar */}
         <a
-          href={`https://bsky.app/profile/${quote.author.handle}`}
+          href={`https://theforkiverse.com/@${quote.author.handle}`}
           target="_blank"
           rel="noopener noreferrer"
           className="flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"

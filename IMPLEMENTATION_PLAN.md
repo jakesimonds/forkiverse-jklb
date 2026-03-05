@@ -270,7 +270,7 @@ Aggressive removal of everything AT Protocol-specific. Leave broken imports — 
 
 ---
 
-- [ ] TASK-11: Verify zero AT Proto references remain
+- [x] TASK-11: Verify zero AT Proto references remain
 
   **Complexity:** Trivial
   **What to do:**

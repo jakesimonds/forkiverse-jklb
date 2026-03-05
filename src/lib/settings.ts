@@ -20,7 +20,7 @@ export const DEFAULT_EXPLANATION_PROMPT =
 
 export const DEFAULT_FEED_SETTINGS: FeedSettings = {
   chorusEnabled: true,
-  algoFeed: null,  // Chronological (Following) — same as Bluesky's default
+  algoFeed: null,  // Chronological (Following) — same as Mastodon's default
   atmosphereEnabled: false,  // Off by default — experimental feature
   coverPhotoEnabled: true,
   coverPhotoPosition: 'tile',

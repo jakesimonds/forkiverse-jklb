@@ -29,7 +29,7 @@ interface BeginningPostCardProps {
     like?: () => void;
     boost?: () => void;
     follow?: () => void;
-    viewOnBluesky?: () => void;
+    viewOnNative?: () => void;
     reply?: () => void;
   } | null) => void;
   /** Reply handler — opens composer with the given post */
@@ -105,7 +105,7 @@ export function BeginningPostCard({
 
   // Register action handlers with parent for centralized keybinding routing
   useEffect(() => {
-    setBeginningActions?.({ like: handleLike, boost: handleBoost, follow: handleFollow, viewOnBluesky: handleViewOnNative, reply: handleReply });
+    setBeginningActions?.({ like: handleLike, boost: handleBoost, follow: handleFollow, viewOnNative: handleViewOnNative, reply: handleReply });
     return () => setBeginningActions?.(null);
   }, [handleLike, handleBoost, handleFollow, handleViewOnNative, handleReply, setBeginningActions]);
 

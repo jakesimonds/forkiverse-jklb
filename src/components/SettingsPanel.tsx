@@ -1,5 +1,5 @@
 /**
- * SettingsPanel - Settings for russAbbot
+ * SettingsPanel - Settings for Forkiverse JKLB
  *
  * Feed config (algorithm, post count) lives on the Middle card.
  * NOTE: Spec (settings-modal.md) says only 3 settings (Tutorial, Text Size, Music).
@@ -7,7 +7,11 @@
  */
 
 import { useSettings } from '../lib/SettingsContext';
-import type { PlayerFMTrack } from '../lib/pds';
+export interface PlayerFMTrack {
+  uri: string;
+  title: string;
+  artist?: string;
+}
 
 /**
  * Toggle Switch Component
