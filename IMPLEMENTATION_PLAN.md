@@ -666,7 +666,7 @@ Jake manually tests. Then we proceed to auth.
 
 ---
 
-- [ ] TASK-30: Implement Mastodon OAuth — app registration + redirect
+- [x] TASK-30: Implement Mastodon OAuth — app registration + redirect
 
   **Complexity:** Medium
   **File:** `src/lib/auth.ts`
