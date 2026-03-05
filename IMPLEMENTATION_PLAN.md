@@ -292,7 +292,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-12: Create Mastodon API types
+- [x] TASK-12: Create Mastodon API types
 
   **Complexity:** Low
   **File:** `src/lib/mastodon-types.ts`
