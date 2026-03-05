@@ -128,6 +128,7 @@ export interface PostAuthor {
   displayName?: string;
   avatar?: string;
   banner?: string;         // Profile cover/banner image URL
+  profileUrl?: string;     // Native profile URL on the instance
   isFollowing?: boolean;   // True if authenticated user follows this author
   followUri?: string;      // Follow relationship ID (needed for unfollow)
 }
@@ -166,6 +167,7 @@ export interface QuotedPost {
   author: PostAuthor;
   text: string;
   indexedAt: string;
+  nativeUrl?: string;    // Direct URL to this post on its instance
   /** Media from the quoted post (images, video, or external link with thumb) */
   images?: PostImage[];
   video?: PostVideo;
@@ -197,6 +199,7 @@ export interface Post {
   isReposted: boolean;
   likeUri?: string;      // URI of user's like record (for unlike)
   repostUri?: string;    // URI of user's repost record (for unrepost)
+  nativeUrl?: string;    // Direct URL to this post on its instance
   /** Rich link facets with position info for highlighting */
   linkFacets?: RichLinkFacet[];
   replyParent?: {

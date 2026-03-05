@@ -24,7 +24,7 @@ import {
 } from './lib/session';
 import { createAwardNominationPost } from './lib/actions';
 import type { LikedPost, SessionMetrics } from './types';
-import { getAllLinks, type LinkInfo } from './lib/post-utils';
+import { getAllLinks, buildPostUrl, type LinkInfo } from './lib/post-utils';
 import type { Post, FeedItem } from './types';
 import { isPostFeedItem } from './types';
 
@@ -815,21 +815,15 @@ function App() {
    * Handle view on Mastodon button press ('v' key)
    */
   const handleViewOnNative = useCallback(() => {
-    // Phase 1+ will populate Post with a native URL from the Mastodon API.
-    // For now, construct a Forkiverse URL from the handle.
-    const buildNativeUrl = (handle: string, _uri: string): string | null => {
-      return `https://theforkiverse.com/@${handle}`;
-    };
-
     let url: string | null = null;
     if (focusTarget === 'main') {
       if (currentPost) {
-        url = buildNativeUrl(currentPost.author.handle, currentPost.uri);
+        url = buildPostUrl(currentPost);
       }
     } else if (focusTarget === 'quote') {
       const quotedPost = currentPost?.embed?.record;
       if (quotedPost) {
-        url = buildNativeUrl(quotedPost.author.handle, quotedPost.uri);
+        url = buildPostUrl(quotedPost);
       }
     }
     if (url) {

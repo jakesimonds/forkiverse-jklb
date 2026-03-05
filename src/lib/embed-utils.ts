@@ -80,6 +80,7 @@ function transformQuotedPost(
     author: transformAccount(status.account),
     text: parsed.text,
     indexedAt: status.created_at,
+    nativeUrl: status.url ?? undefined,
     images: embed?.type === 'images' ? embed.images : undefined,
     video: embed?.type === 'video' ? embed.video : undefined,
     external: embed?.type === 'external' ? embed.external : undefined,

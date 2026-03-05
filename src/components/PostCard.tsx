@@ -13,7 +13,7 @@
 
 import { useState, useEffect } from 'react';
 import type { Post } from '../types';
-import { isTenorEmbed, getTenorVideo } from '../lib/post-utils';
+import { isTenorEmbed, getTenorVideo, buildProfileUrl } from '../lib/post-utils';
 import { MediaEmbed } from './MediaEmbed';
 import { LinkPreview } from './LinkPreview';
 import { QuotedPost } from './QuotedPost';
@@ -168,7 +168,7 @@ export function PostCard({
       {/* Avatar sidebar - only on wide screens, with thread-aware sizing */}
       {isWideViewport && (!isInThread || showAvatarInThread) && (
         <a
-          href={`https://theforkiverse.com/@${post.author.handle}`}
+          href={buildProfileUrl(post.author)}
           target="_blank"
           rel="noopener noreferrer"
           className={`flex-shrink-0 border-r border-white/10 flex items-start cursor-pointer hover:opacity-80 transition-opacity ${
@@ -224,6 +224,8 @@ export function PostCard({
           indexedAt={post.indexedAt}
           hideAvatar={true}
           uri={hideActions ? undefined : post.uri}
+          cid={post.cid}
+          nativeUrl={post.nativeUrl}
           isLiked={post.isLiked}
           isReposted={post.isReposted}
           isFollowing={post.author.isFollowing}
@@ -316,7 +318,7 @@ export function PostCard({
         {/* Uses flex-shrink so avatar compresses before header disappears */}
         {!isWideViewport && (!isInThread || showAvatarInThread) && (
           <a
-            href={`https://theforkiverse.com/@${post.author.handle}`}
+            href={buildProfileUrl(post.author)}
             target="_blank"
             rel="noopener noreferrer"
             className={`flex justify-center border-t border-white/10 cursor-pointer hover:opacity-80 transition-opacity flex-shrink ${

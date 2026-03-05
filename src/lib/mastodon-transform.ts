@@ -28,6 +28,7 @@ export function transformAccount(account: MastodonAccount): PostAuthor {
     displayName: account.display_name || undefined,
     avatar: account.avatar,
     banner,
+    profileUrl: account.url,
   };
 }
 
@@ -59,6 +60,7 @@ export function transformStatus(status: MastodonStatus): Post {
     embed: transformEmbed(status, transformAccount),
     isLiked: status.favourited ?? false,
     isReposted: status.reblogged ?? false,
+    nativeUrl: status.url ?? undefined,
     likeUri: status.favourited ? status.id : undefined,
     repostUri: status.reblogged ? status.id : undefined,
     linkFacets: parsed.linkFacets.length > 0 ? parsed.linkFacets : undefined,

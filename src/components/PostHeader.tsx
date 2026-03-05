@@ -3,7 +3,7 @@
  */
 
 import type { PostAuthor } from '../types';
-import { formatRelativeTime, buildNativePostUrl } from '../lib/post-utils';
+import { formatRelativeTime, buildPostUrl, buildProfileUrl } from '../lib/post-utils';
 
 interface PostHeaderProps {
   author: PostAuthor;
@@ -12,6 +12,8 @@ interface PostHeaderProps {
   compact?: boolean; // Smaller text and tighter spacing for sm PostCard
   // Action button props (optional - only shown when provided)
   uri?: string;
+  cid?: string;
+  nativeUrl?: string;
   isLiked?: boolean;
   isReposted?: boolean;
   isFollowing?: boolean;
@@ -23,10 +25,11 @@ interface PostHeaderProps {
   onReply?: () => void;
 }
 
-export function PostHeader({ author, indexedAt, hideAvatar = false, compact = false, uri, isLiked, isReposted, isFollowing, isFocused, onFollow, onLike, onBoost, onReply }: PostHeaderProps) {
+export function PostHeader({ author, indexedAt, hideAvatar = false, compact = false, uri, cid, nativeUrl: nativeUrlProp, isLiked, isReposted, isFollowing, isFocused, onFollow, onLike, onBoost, onReply }: PostHeaderProps) {
   const formattedTime = formatRelativeTime(indexedAt);
   const showActions = uri !== undefined;
-  const nativeUrl = showActions ? buildNativePostUrl(author.handle, uri) : null;
+  const nativeUrl = showActions ? buildPostUrl({ nativeUrl: nativeUrlProp, author, cid }) : null;
+  const profileUrl = buildProfileUrl(author);
   const btnSize = compact ? 'text-[9px]' : 'text-xs';
 
   return (
@@ -44,7 +47,7 @@ export function PostHeader({ author, indexedAt, hideAvatar = false, compact = fa
             </time>
           </div>
           <a
-            href={`https://${author.handle}`}
+            href={profileUrl}
             target="_blank"
             rel="noopener noreferrer"
             className={`${compact ? 'text-[8px]' : 'text-xs'} text-[var(--memphis-cyan)] truncate hover:underline leading-tight`}
@@ -134,7 +137,7 @@ export function PostHeader({ author, indexedAt, hideAvatar = false, compact = fa
       {/* Avatar - only shown when not hidden (narrow screens or when sidebar isn't used) */}
       {!hideAvatar && (
         <a
-          href={`https://theforkiverse.com/@${author.handle}`}
+          href={profileUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"

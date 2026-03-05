@@ -19,9 +19,31 @@ export function extractRkey(uri: string): string | null {
 }
 
 /**
- * Build the native URL for a post on its instance.
- * Phase 1+ will populate Post.url from the Mastodon API directly.
- * For now, returns null (no URL available from stub data).
+ * Build the native URL for a post on its Mastodon instance.
+ * Uses the nativeUrl stored on the Post (from status.url in the API).
+ * Falls back to constructing a URL from handle if nativeUrl isn't available.
+ */
+export function buildPostUrl(post: { nativeUrl?: string; author: { handle: string }; cid?: string }): string | null {
+  if (post.nativeUrl) return post.nativeUrl;
+  // Fallback: construct from handle (only works for local users)
+  if (post.cid) {
+    return `https://theforkiverse.com/@${post.author.handle}/${post.cid}`;
+  }
+  return null;
+}
+
+/**
+ * Build the native profile URL for an author on their Mastodon instance.
+ * Uses the profileUrl stored on the PostAuthor (from account.url in the API).
+ * Falls back to constructing a Forkiverse URL from the handle.
+ */
+export function buildProfileUrl(author: { profileUrl?: string; handle: string }): string {
+  if (author.profileUrl) return author.profileUrl;
+  return `https://theforkiverse.com/@${author.handle}`;
+}
+
+/**
+ * @deprecated Use buildPostUrl instead
  */
 export function buildNativePostUrl(_handle: string, _uri: string): string | null {
   return null;

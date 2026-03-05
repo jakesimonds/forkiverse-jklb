@@ -2,18 +2,14 @@
  * PostFooter - Action buttons for posts with hotkey indicators
  */
 
-import { buildNativePostUrl } from '../lib/post-utils';
-
 interface PostFooterProps {
-  uri: string;
-  handle: string;
+  nativeUrl?: string | null;
   isLiked: boolean;
   isReposted: boolean;
   isFocused: boolean;
 }
 
-export function PostFooter({ uri, handle, isLiked, isReposted, isFocused }: PostFooterProps) {
-  const nativeUrl = buildNativePostUrl(handle, uri);
+export function PostFooter({ nativeUrl, isLiked, isReposted, isFocused }: PostFooterProps) {
 
   return (
     <footer className="flex items-center gap-4 sm:gap-6 px-2 sm:px-3 py-1.5 sm:py-2 border-t border-white/10 flex-shrink-0">

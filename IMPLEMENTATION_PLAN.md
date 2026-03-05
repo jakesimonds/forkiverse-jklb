@@ -466,7 +466,7 @@ Build the new protocol layer before touching the UI.
 
 ---
 
-- [ ] TASK-19: Update post-utils.ts for Mastodon URLs
+- [x] TASK-19: Update post-utils.ts for Mastodon URLs
 
   **Complexity:** Low
   **File:** `src/lib/post-utils.ts`

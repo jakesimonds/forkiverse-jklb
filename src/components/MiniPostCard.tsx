@@ -7,7 +7,7 @@
  */
 
 import type { Post } from '../types';
-import { formatRelativeTime, buildNativePostUrl } from '../lib/post-utils';
+import { formatRelativeTime, buildPostUrl } from '../lib/post-utils';
 
 interface MiniPostCardProps {
   post: Post;
@@ -16,7 +16,7 @@ interface MiniPostCardProps {
 
 export function MiniPostCard({ post, accentColor }: MiniPostCardProps) {
   const formattedTime = formatRelativeTime(post.indexedAt);
-  const nativeUrl = buildNativePostUrl(post.author.handle, post.uri);
+  const nativeUrl = buildPostUrl(post);
 
   const quotedPost = post.embed?.record;
   const external = post.embed?.external;
