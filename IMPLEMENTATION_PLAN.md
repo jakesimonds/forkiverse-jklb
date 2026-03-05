@@ -146,7 +146,7 @@ Aggressive removal of everything AT Protocol-specific. Leave broken imports — 
 
 ---
 
-- [ ] TASK-05: Gut actions.ts — all write operations become no-ops
+- [x] TASK-05: Gut actions.ts — all write operations become no-ops
 
   **Complexity:** Low
   **File:** `src/lib/actions.ts`
