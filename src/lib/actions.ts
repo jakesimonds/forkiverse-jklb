@@ -180,14 +180,26 @@ export interface CreateAwardNominationPostResult {
 }
 
 export async function createAwardNominationPost(
-  _accessToken: string,
-  _quotedPost: LikedPost | null,
+  accessToken: string,
+  quotedPost: LikedPost | null,
   _metrics: SessionMetrics,
-  _postText: string,
+  postText: string,
   _image?: File | null
 ): Promise<CreateAwardNominationPostResult> {
-  return {
-    success: false,
-    error: 'Read-only mode',
-  };
+  if (!quotedPost) {
+    return { success: false, error: 'No post selected for nomination' };
+  }
+
+  // Construct the quoted post URL for inclusion in the nomination
+  const quotedPostUrl = `https://theforkiverse.com/@${quotedPost.authorHandle}/${quotedPost.cid}`;
+  const fullText = `${postText}\n\n${quotedPostUrl}`;
+
+  try {
+    const result = await createStatus(accessToken, {
+      status: fullText,
+    });
+    return { success: true, uri: `mastodon:${result.id}`, cid: result.id };
+  } catch (err) {
+    return { success: false, error: String(err) };
+  }
 }

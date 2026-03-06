@@ -1087,7 +1087,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-48: Update Award Nomination for Mastodon
+- [x] TASK-48: Update Award Nomination for Mastodon
 
   **Complexity:** Medium
   **File:** `src/components/AwardNominationPanel.tsx`, `src/lib/actions.ts`
