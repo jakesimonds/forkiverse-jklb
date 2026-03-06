@@ -898,7 +898,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-41: Implement quote post
+- [x] TASK-41: Implement quote post
 
   **Complexity:** Low
   **File:** `src/lib/actions.ts`

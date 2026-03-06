@@ -84,15 +84,32 @@ export interface CreateQuotePostResult {
 }
 
 export async function createQuotePost(
-  _accessToken: string,
-  _quotedPost: Post,
-  _text: string,
+  accessToken: string,
+  quotedPost: Post,
+  text: string,
   _image?: File | null
 ): Promise<CreateQuotePostResult> {
-  return {
-    success: false,
-    error: 'Read-only mode',
-  };
+  const statusId = quotedPost.cid;
+  try {
+    const result = await createStatus(accessToken, {
+      status: text,
+      quote_id: statusId,
+    });
+    return { success: true, uri: `mastodon:${result.id}`, cid: result.id };
+  } catch (err) {
+    // Fallback: include the post URL in the text body
+    if (quotedPost.nativeUrl) {
+      try {
+        const fallbackResult = await createStatus(accessToken, {
+          status: `${text}\n\n${quotedPost.nativeUrl}`,
+        });
+        return { success: true, uri: `mastodon:${fallbackResult.id}`, cid: fallbackResult.id };
+      } catch (fallbackErr) {
+        return { success: false, error: String(fallbackErr) };
+      }
+    }
+    return { success: false, error: String(err) };
+  }
 }
 
 export interface CreatePostResult {
