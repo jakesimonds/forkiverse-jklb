@@ -752,7 +752,7 @@ Jake manually tests. Then we proceed to auth.
 
 ---
 
-- [ ] TASK-35: Implement pagination (load more)
+- [x] TASK-35: Implement pagination (load more)
 
   **Complexity:** Low-Medium
   **File:** `src/hooks/useFeed.ts`
@@ -789,104 +789,207 @@ Jake manually tests. Then we proceed to auth.
 
 ## Phase 6: Write Actions
 
+The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unfavouriteStatus`, `reblogStatus`, `unreblogStatus`, `createStatus`, `followAccount`, `unfollowAccount`). The stubs in `actions.ts` just need to call them. The main plumbing: actions need an access token, which currently doesn't flow from AuthContext → usePostActions → actions.ts.
+
+**Internal post URIs** use the format `mastodon:{statusId}`. Actions must extract the numeric ID: `post.uri.replace('mastodon:', '')` or equivalently `post.cid` (which is already the raw status ID).
+
 ---
 
-- [ ] TASK-37: Implement like/unlike (favourite)
+- [ ] TASK-37: Thread access token into actions
+
+  **Complexity:** Low
+  **Files:** `src/lib/actions.ts`, `src/hooks/usePostActions.ts`, `src/App.tsx`
+
+  This is the plumbing task — every write action needs the token.
+
+  1. Add `accessToken: string` as the first param of every function in `actions.ts`: `toggleLike(accessToken, post)`, `toggleRepost(accessToken, post)`, `createReply(accessToken, post, text)`, `createQuotePost(accessToken, post, text)`, `toggleFollow(accessToken, authorDid, followUri)`, `unfollowAuthor(accessToken, userDid, authorDid)`
+  2. Add `accessToken?: string` to `UsePostActionsParams` interface in `usePostActions.ts`
+  3. In `App.tsx`, pass `accessToken: session?.accessToken` to `usePostActions()`
+  4. In each handler inside `usePostActions`, pass `accessToken!` as the first arg to the action call (the `isAuthenticated` guard above ensures it exists)
+  5. Keep the stub implementations returning `'Read-only mode'` for now — just thread the token through
+
+  **Verify:** App builds. All existing behavior unchanged (still read-only). No TypeScript errors.
+
+---
+
+- [ ] TASK-38: Implement like/unlike (favourite)
 
   **Complexity:** Low
   **File:** `src/lib/actions.ts`
 
+  Replace the `toggleLike` stub with a real implementation:
+
   ```typescript
-  POST /api/v1/statuses/:id/favourite   → like
-  POST /api/v1/statuses/:id/unfavourite → unlike
+  import { favouriteStatus, unfavouriteStatus } from './mastodon-client';
+
+  export async function toggleLike(accessToken: string, post: Post): Promise<ToggleLikeResult> {
+    const statusId = post.cid; // raw Mastodon status ID
+    try {
+      if (post.isLiked) {
+        await unfavouriteStatus(accessToken, statusId);
+        return { success: true, isLiked: false };
+      } else {
+        await favouriteStatus(accessToken, statusId);
+        return { success: true, isLiked: true, likeUri: statusId };
+      }
+    } catch (err) {
+      return { success: false, isLiked: post.isLiked, likeUri: post.likeUri, error: String(err) };
+    }
+  }
   ```
 
-  Update `toggleLike()` to call the Mastodon API. Update `Post.isLiked` on success.
-
-  **Verify:** L key likes/unlikes posts. Visual indicator updates.
+  **Verify:** L key likes/unlikes posts. Check on theforkiverse.com that the favourite actually registered. Toast shows on error.
 
 ---
 
-- [ ] TASK-38: Implement boost/unboost (reblog)
+- [ ] TASK-39: Implement boost/unboost (reblog)
 
   **Complexity:** Low
   **File:** `src/lib/actions.ts`
 
+  Same pattern as TASK-38 but with `reblogStatus` / `unreblogStatus`.
+
   ```typescript
-  POST /api/v1/statuses/:id/reblog   → boost
-  POST /api/v1/statuses/:id/unreblog → unboost
+  export async function toggleRepost(accessToken: string, post: Post): Promise<ToggleRepostResult> {
+    const statusId = post.cid;
+    try {
+      if (post.isReposted) {
+        await unreblogStatus(accessToken, statusId);
+        return { success: true, isReposted: false };
+      } else {
+        await reblogStatus(accessToken, statusId);
+        return { success: true, isReposted: true, repostUri: statusId };
+      }
+    } catch (err) {
+      return { success: false, isReposted: post.isReposted, repostUri: post.repostUri, error: String(err) };
+    }
+  }
   ```
 
-  Update `toggleRepost()`.
-
-  **Verify:** B key boosts/unboosts. Visual indicator updates.
+  **Verify:** B key boosts/unboosts posts. Check on theforkiverse.com that the reblog registered.
 
 ---
 
-- [ ] TASK-39: Implement reply
-
-  **Complexity:** Medium
-  **File:** `src/lib/actions.ts`, `src/components/ComposerPanel.tsx`
-
-  ```typescript
-  POST /api/v1/statuses
-  { status: text, in_reply_to_id: parentStatusId }
-  ```
-
-  Update `createReply()`. Wire ComposerPanel to use it.
-
-  **Verify:** R key opens composer. Submitting creates a reply. Reply appears on Mastodon.
-
----
-
-- [ ] TASK-40: Implement quote post
-
-  **Complexity:** Low-Medium
-  **File:** `src/lib/actions.ts`, `src/components/ComposerPanel.tsx`
-
-  Mastodon 4.x supports quoting. The format is:
-  ```typescript
-  POST /api/v1/statuses
-  { status: text, quote_id: quotedStatusId }
-  ```
-
-  If The Forkiverse doesn't support `quote_id`, fall back to including the URL inline:
-  ```typescript
-  { status: `${text}\n\n${quotedPost.url}` }
-  ```
-
-  **Verify:** Q key opens composer with quote. Submitting creates a quote post.
-
----
-
-- [ ] TASK-41: Implement follow/unfollow
+- [ ] TASK-40: Implement reply
 
   **Complexity:** Low
   **File:** `src/lib/actions.ts`
 
-  ```typescript
-  POST /api/v1/accounts/:id/follow   → follow
-  POST /api/v1/accounts/:id/unfollow → unfollow
-  ```
-
-  Update `toggleFollow()`. Need to track follow state — check `account.viewer` in API response (not available on public API; requires relationships endpoint).
+  Replace the `createReply` stub:
 
   ```typescript
-  GET /api/v1/accounts/relationships?id[]=:id → { following: boolean }
+  import { createStatus } from './mastodon-client';
+
+  export async function createReply(accessToken: string, post: Post, text: string): Promise<CreateReplyResult> {
+    const statusId = post.cid;
+    try {
+      const result = await createStatus(accessToken, {
+        status: text,
+        in_reply_to_id: statusId,
+      });
+      return { success: true, uri: `mastodon:${result.id}`, cid: result.id };
+    } catch (err) {
+      return { success: false, error: String(err) };
+    }
+  }
   ```
 
-  **Verify:** F key follows/unfollows. State updates correctly.
+  **Verify:** R key opens composer. Submitting creates a reply. Reply appears on theforkiverse.com under the original post.
 
 ---
 
-- [ ] TASK-42: Wire usePostActions to real API calls
+- [ ] TASK-41: Implement quote post
 
   **Complexity:** Low
-  **File:** `src/hooks/usePostActions.ts`
+  **File:** `src/lib/actions.ts`
 
-  Connect the action callbacks to the real implementations from actions.ts. Pass the access token.
+  Replace the `createQuotePost` stub. Try `quote_id` first (Mastodon 4.x); fall back to URL-in-text if theforkiverse doesn't support it:
 
-  **Verify:** All action keys (L, B, R, Q, F) work. Toast notifications show success/failure.
+  ```typescript
+  export async function createQuotePost(accessToken: string, quotedPost: Post, text: string): Promise<CreateQuotePostResult> {
+    const statusId = quotedPost.cid;
+    try {
+      const result = await createStatus(accessToken, {
+        status: text,
+        quote_id: statusId,
+      });
+      return { success: true, uri: `mastodon:${result.id}`, cid: result.id };
+    } catch (err) {
+      // Fallback: include the post URL in the text body
+      if (quotedPost.nativeUrl) {
+        try {
+          const fallbackResult = await createStatus(accessToken, {
+            status: `${text}\n\n${quotedPost.nativeUrl}`,
+          });
+          return { success: true, uri: `mastodon:${fallbackResult.id}`, cid: fallbackResult.id };
+        } catch (fallbackErr) {
+          return { success: false, error: String(fallbackErr) };
+        }
+      }
+      return { success: false, error: String(err) };
+    }
+  }
+  ```
+
+  **Verify:** Q key opens composer with quote context. Submitting creates the post on theforkiverse.com.
+
+---
+
+- [ ] TASK-42: Implement follow/unfollow
+
+  **Complexity:** Low
+  **File:** `src/lib/actions.ts`
+
+  Replace the `toggleFollow` and `unfollowAuthor` stubs:
+
+  ```typescript
+  import { followAccount, unfollowAccount } from './mastodon-client';
+
+  export async function toggleFollow(accessToken: string, authorDid: string, currentFollowUri?: string): Promise<ToggleFollowResult> {
+    try {
+      if (currentFollowUri) {
+        const rel = await unfollowAccount(accessToken, authorDid);
+        return { success: true, isFollowing: rel.following };
+      } else {
+        const rel = await followAccount(accessToken, authorDid);
+        return { success: true, isFollowing: rel.following, followUri: authorDid };
+      }
+    } catch (err) {
+      return { success: false, isFollowing: !!currentFollowUri, followUri: currentFollowUri, error: String(err) };
+    }
+  }
+
+  export async function unfollowAuthor(accessToken: string, _userDid: string, authorDid: string): Promise<UnfollowResult> {
+    try {
+      await unfollowAccount(accessToken, authorDid);
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: String(err) };
+    }
+  }
+  ```
+
+  Note: `authorDid` in Mastodon context is the account ID (numeric string), which is what `post.author.did` maps to from `transformAccount`.
+
+  **Verify:** F key follows/unfollows. Check on theforkiverse.com that the relationship changed.
+
+---
+
+- [ ] TASK-42b: Playwright test — verify write actions work
+
+  **Complexity:** Low
+  **File:** `e2e/write-actions.spec.ts`
+
+  Write a Playwright test that reuses the OAuth debug flow (log in, wait for feed) then:
+  1. Press `l` — verify the like indicator updates (no console error)
+  2. Press `l` again — verify unlike works
+  3. Press `b` — verify boost indicator updates
+  4. Press `b` again — verify unboost works
+  5. Capture all console warnings/errors and network 4xx/5xx
+
+  Use the `.env` credentials (same as `oauth-debug.spec.ts`).
+
+  **Verify:** Test passes. All actions produce 200 responses. No console errors.
 
 ---
 
@@ -1062,102 +1165,9 @@ Jake manually tests. Then we proceed to auth.
 
 ---
 
-★ **MILESTONE 4: Tier 3 — Full JKLB** ★
+★ **MILESTONE 4: Tier 3 — Full JKLB (localhost)** ★
 
----
-
-## Phase 10: Final Polish & Deploy
-
----
-
-- [ ] TASK-53: Update keybindings reference for Forkiverse
-
-  **Complexity:** Low
-  **File:** `src/components/HotkeysPanel.tsx`
-
-  Update all keybinding descriptions:
-  - "View on Bluesky" → "View on Mastodon"
-  - "Repost" → "Boost"
-  - "Like" stays "Like" (Mastodon calls it "Favourite" but "Like" is more universal)
-  - Remove any keys that don't apply
-
-  **Verify:** Hotkeys panel (Space key) shows correct descriptions.
-
----
-
-- [ ] TASK-54: Handle Mastodon-specific edge cases
-
-  **Complexity:** Medium
-  **Files:** Various
-
-  1. **Sensitive/CW posts:** Mastodon has `sensitive` flag and `spoiler_text`. Show spoiler text with a "Show more" interaction. Hide media behind warning.
-  2. **Custom emojis:** Mastodon supports custom emoji shortcodes (`:blobcat:`). Either render as images or show the shortcode text.
-  3. **Polls:** Display poll options and vote counts (read-only for now). Voting can be Phase N+1.
-  4. **Remote users:** Posts from other instances have different URL structures. Ensure media from external CDNs loads.
-  5. **Missing avatars/banners:** Many accounts have default `missing.png`. Detect and skip/replace with fallback.
-
-  **Verify:** CW posts show warning. Polls display. Remote content loads.
-
----
-
-- [ ] TASK-55: Deploy configuration
-
-  **Complexity:** Low
-  **File:** `wrangler.toml`, build config
-
-  1. Update `wrangler.toml` for Cloudflare Pages deployment
-  2. Remove AT Proto-specific worker bindings
-  3. Add OAuth worker if needed (from TASK-31)
-  4. Set up environment variables for instance URL
-  5. `npm run build` succeeds with zero errors
-
-  **Verify:** `npm run build` clean. Deployable to Cloudflare Pages.
-
----
-
-- [ ] TASK-56: Update README and docs
-
-  **Complexity:** Low
-  **Files:** `README.md`, `AGENTS.md`
-
-  1. Update README to describe the Forkiverse port
-  2. Remove references to AT Proto, Bluesky, mobile app
-  3. Add setup instructions for development
-  4. Link to the JKLB spec
-
-  **Verify:** README accurately describes the project.
-
----
-
-- [ ] TASK-57: Run Playwright compliance tests
-
-  **Complexity:** Medium
-  **Files:** `e2e/` tests
-
-  Run the JKLB compliance tests from the spec:
-  1. Single viewport — no scrolling
-  2. No engagement counts visible
-  3. Text is never truncated
-  4. Reply filtering — no replies in feed
-  5. J/K navigation works
-  6. V key opens native URL
-  7. Escape closes panels
-
-  Fix any failures.
-
-  **Verify:** All compliance tests pass.
-
----
-
-- [ ] TASK-58: Save memory and update Skyboard
-
-  **Complexity:** Trivial
-
-  1. Save project knowledge to Claude memory
-  2. Move Skyboard card to appropriate column
-  3. Update `IMPLEMENTATION_HISTORY.md` with completed phases
-
-  **Verify:** Memory saved. Board updated.
+> Phase 10 (Deploy: TASK-55–58) moved to `IMPLEMENTATION_FUTURE.md` — staying on localhost for now.
 
 ---
 

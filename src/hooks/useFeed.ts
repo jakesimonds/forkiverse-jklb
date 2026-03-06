@@ -78,6 +78,8 @@ export function useFeed({
 
   // Fetch live feed from Mastodon API, with fixture fallback
   const hasFetched = useRef(false);
+  const isLoadingMore = useRef(false);
+  const [usingFixtures, setUsingFixtures] = useState(false);
 
   useEffect(() => {
     if (prevIsAuthenticated && !isAuthenticated) {
@@ -137,6 +139,7 @@ export function useFeed({
         const filtered = filterRepliesAndCollapseThreads(items);
         setFeedItems(filtered);
         setFeedError('Using cached data — live feed unavailable');
+        setUsingFixtures(true);
       } finally {
         if (!cancelled) {
           setIsLoading(false);
@@ -147,6 +150,48 @@ export function useFeed({
     loadFeed();
     return () => { cancelled = true; };
   }, [isInitializing, isAuthenticated, accessToken]);
+
+  // Load more posts (pagination via max_id)
+  const loadMore = useCallback(async () => {
+    if (isLoadingMore.current || usingFixtures) return;
+    if (feedItems.length === 0) return;
+
+    // Find the last post's Mastodon ID for max_id pagination
+    const lastItem = feedItems[feedItems.length - 1];
+    const lastPostId = lastItem.type === 'post' ? lastItem.post.cid : null;
+    if (!lastPostId) return;
+
+    isLoadingMore.current = true;
+    try {
+      let statuses: MastodonStatus[];
+      if (isAuthenticated && accessToken) {
+        statuses = await fetchHomeTimeline(accessToken, { limit: 40, max_id: lastPostId });
+      } else {
+        statuses = await fetchPublicTimeline({ local: true, limit: 40, max_id: lastPostId });
+      }
+
+      if (statuses.length === 0) return;
+
+      const posts = statuses.map(transformStatus);
+      const newItems = wrapPostsAsFeedItems(posts);
+      const filtered = filterRepliesAndCollapseThreads(newItems);
+
+      // Dedup: only append items whose post URI isn't already in the feed
+      setFeedItems(prev => {
+        const existingUris = new Set(
+          prev.filter(isPostFeedItem).map(i => i.post.uri)
+        );
+        const deduped = filtered.filter(
+          i => !isPostFeedItem(i) || !existingUris.has(i.post.uri)
+        );
+        return [...prev, ...deduped];
+      });
+    } catch (err) {
+      console.warn('Failed to load more posts:', err);
+    } finally {
+      isLoadingMore.current = false;
+    }
+  }, [feedItems, isAuthenticated, accessToken, usingFixtures]);
 
   // Derived state
   const currentItem = feedItems[currentItemIndex] ?? null;
@@ -160,8 +205,13 @@ export function useFeed({
     if (currentItemIndex < feedItems.length - 1) {
       trackPostViewed();
       setCurrentItemIndex(currentItemIndex + 1);
+
+      // Trigger pagination when within 5 posts of the end
+      if (currentItemIndex >= feedItems.length - 6) {
+        loadMore();
+      }
     }
-  }, [currentItemIndex, feedItems.length]);
+  }, [currentItemIndex, feedItems.length, loadMore]);
 
   const goToPreviousPost = useCallback(() => {
     if (currentItemIndex > 0) {
