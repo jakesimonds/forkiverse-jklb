@@ -146,7 +146,7 @@ function App() {
   // Defer polling until Beginning is done — the Beginning screen already shows notifications
   const {
     clearUnread: clearUnreadNotifications,
-  } = useUnreadNotifications({ isAuthenticated, beginningComplete: beginningDone });
+  } = useUnreadNotifications({ isAuthenticated, beginningComplete: beginningDone, accessToken: session?.accessToken });
 
   // Fullscreen media state via useFullscreenMedia hook
   const {

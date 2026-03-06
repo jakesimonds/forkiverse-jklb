@@ -1053,7 +1053,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-46: Update unread notification badge
+- [x] TASK-46: Update unread notification badge
 
   **Complexity:** Low
   **File:** `src/hooks/useUnreadNotifications.ts`
