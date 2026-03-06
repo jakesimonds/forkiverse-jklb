@@ -975,7 +975,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-42b: Playwright test — verify write actions work
+- [x] TASK-42b: Playwright test — verify write actions work
 
   **Complexity:** Low
   **File:** `e2e/write-actions.spec.ts`
