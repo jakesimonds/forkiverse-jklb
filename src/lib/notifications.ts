@@ -262,13 +262,19 @@ export function transformNotifications(
   };
 }
 
+export interface FetchNotificationsResult {
+  byType: NotificationsByType;
+  raw: MastodonNotification[];
+}
+
 /**
  * Fetch notifications from Mastodon and transform into Beginning flow categories.
+ * Also returns raw notifications so callers can populate the chorus.
  * Requires an auth token.
  */
 export async function fetchAndTransformNotifications(
   token: string,
-): Promise<NotificationsByType> {
+): Promise<FetchNotificationsResult> {
   const seenAt = getNotificationsSeenAt();
 
   const notifications = await fetchNotifications(token, {
@@ -276,5 +282,8 @@ export async function fetchAndTransformNotifications(
     types: ['favourite', 'reblog', 'follow', 'mention', 'status'],
   });
 
-  return transformNotifications(notifications, seenAt);
+  return {
+    byType: transformNotifications(notifications, seenAt),
+    raw: notifications,
+  };
 }

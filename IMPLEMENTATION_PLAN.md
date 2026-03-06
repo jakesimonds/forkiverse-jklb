@@ -1023,7 +1023,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-44: Populate Chorus from notifications
+- [x] TASK-44: Populate Chorus from notifications
 
   **Complexity:** Medium
   **File:** `src/lib/chorus.ts`

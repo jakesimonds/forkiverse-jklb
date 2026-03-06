@@ -3,6 +3,7 @@
 // Phase 0: AT Proto fetch removed. Pure state management kept.
 
 import type { ChorusMember, ChorusInteractionType } from '../types';
+import type { MastodonNotification } from './mastodon-types';
 
 /**
  * Maximum number of members in the chorus grid
@@ -199,14 +200,6 @@ export interface ChorusNotification {
 }
 
 /**
- * Result from fetching notifications
- */
-export interface FetchNotificationsResult {
-  notifications: ChorusNotification[];
-  cursor?: string;
-}
-
-/**
  * Maps notification reason to interaction type for color-coding
  */
 function mapReasonToInteractionType(reason: string): ChorusInteractionType | undefined {
@@ -269,4 +262,71 @@ export function populateChorusFromNotifications(
 ): ChorusState {
   const newMembers = extractMembersFromNotifications(notifications);
   return addMembersToChorus(state, newMembers);
+}
+
+/**
+ * Maps Mastodon notification type to chorus notification reason.
+ * Returns undefined for notification types that don't represent user interaction.
+ */
+function mapMastodonTypeToReason(
+  type: MastodonNotification['type'],
+  status: MastodonNotification['status'],
+): ChorusNotificationReason | undefined {
+  switch (type) {
+    case 'favourite':
+      return 'like';
+    case 'reblog':
+      return 'repost';
+    case 'follow':
+      return 'follow';
+    case 'mention':
+      // Mentions with in_reply_to_id are replies
+      return status?.in_reply_to_id ? 'reply' : 'mention';
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * Converts Mastodon notifications into protocol-agnostic ChorusNotification[].
+ * Filters out notification types that don't represent user interaction (polls, updates, admin).
+ */
+export function mastodonToChorusNotifications(
+  notifications: MastodonNotification[],
+): ChorusNotification[] {
+  const result: ChorusNotification[] = [];
+
+  for (const notif of notifications) {
+    const reason = mapMastodonTypeToReason(notif.type, notif.status);
+    if (!reason) continue;
+
+    result.push({
+      uri: notif.status?.uri ?? `mastodon:notif:${notif.id}`,
+      cid: notif.id,
+      author: {
+        did: notif.account.id,
+        handle: notif.account.acct,
+        displayName: notif.account.display_name || undefined,
+        avatar: notif.account.avatar,
+      },
+      reason,
+      isRead: false,
+      indexedAt: notif.created_at,
+    });
+  }
+
+  return result;
+}
+
+/**
+ * Populates the chorus state directly from Mastodon notifications.
+ * Convenience function: converts Mastodon notifications → ChorusNotification → ChorusMembers,
+ * then adds them to the chorus state.
+ */
+export function populateChorusFromMastodonNotifications(
+  state: ChorusState,
+  notifications: MastodonNotification[],
+): ChorusState {
+  const chorusNotifs = mastodonToChorusNotifications(notifications);
+  return populateChorusFromNotifications(state, chorusNotifs);
 }
