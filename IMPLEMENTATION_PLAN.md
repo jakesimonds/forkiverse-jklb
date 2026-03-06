@@ -1108,7 +1108,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-49: Implement thread fetching
+- [x] TASK-49: Implement thread fetching
 
   **Complexity:** Low-Medium
   **File:** `src/lib/thread.ts`
