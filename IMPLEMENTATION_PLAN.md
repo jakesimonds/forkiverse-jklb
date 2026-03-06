@@ -842,7 +842,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-39: Implement boost/unboost (reblog)
+- [x] TASK-39: Implement boost/unboost (reblog)
 
   **Complexity:** Low
   **File:** `src/lib/actions.ts`

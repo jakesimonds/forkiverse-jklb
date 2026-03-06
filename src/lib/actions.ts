@@ -1,5 +1,5 @@
 import type { Post, LikedPost, SessionMetrics } from '../types';
-import { favouriteStatus, unfavouriteStatus } from './mastodon-client';
+import { favouriteStatus, unfavouriteStatus, reblogStatus, unreblogStatus } from './mastodon-client';
 
 export interface ToggleLikeResult {
   success: boolean;
@@ -34,15 +34,21 @@ export interface ToggleRepostResult {
 }
 
 export async function toggleRepost(
-  _accessToken: string,
+  accessToken: string,
   post: Post
 ): Promise<ToggleRepostResult> {
-  return {
-    success: false,
-    isReposted: post.isReposted,
-    repostUri: post.repostUri,
-    error: 'Read-only mode',
-  };
+  const statusId = post.cid;
+  try {
+    if (post.isReposted) {
+      await unreblogStatus(accessToken, statusId);
+      return { success: true, isReposted: false };
+    } else {
+      await reblogStatus(accessToken, statusId);
+      return { success: true, isReposted: true, repostUri: statusId };
+    }
+  } catch (err) {
+    return { success: false, isReposted: post.isReposted, repostUri: post.repostUri, error: String(err) };
+  }
 }
 
 export interface CreateReplyResult {
