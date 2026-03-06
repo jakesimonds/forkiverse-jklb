@@ -74,6 +74,7 @@ function App() {
   } = useBeginning({
     isAuthenticated,
     tutorialEnabled: settings.tutorial,
+    accessToken: session?.accessToken,
   });
 
   // Chorus state for the right sidebar

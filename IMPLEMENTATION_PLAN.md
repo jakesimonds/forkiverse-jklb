@@ -1038,7 +1038,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-45: Wire Beginning flow with real notification data
+- [x] TASK-45: Wire Beginning flow with real notification data
 
   **Complexity:** Medium
   **File:** `src/hooks/useBeginning.ts`

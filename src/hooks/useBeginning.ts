@@ -1,13 +1,12 @@
 /**
  * useBeginning - State machine hook for the Beginning flow.
  *
- * Phase 0: AT Proto notification fetch removed. All notification data is empty.
- * Keeps the full stage sequencing logic so the flow structure is preserved.
- * Real Mastodon notifications wired in Phase 7 (TASK-45).
+ * Fetches Mastodon notifications on mount (when authenticated),
+ * groups them by type, and drives the Beginning stage sequence.
  */
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { markNotificationsAsSeen } from '../lib/notifications';
+import { markNotificationsAsSeen, fetchAndTransformNotifications } from '../lib/notifications';
 
 // ── Types ───────────────────────────────────────────────────────────
 
@@ -76,6 +75,7 @@ export interface SectionAvatars {
 export interface UseBeginningParams {
   isAuthenticated: boolean;
   tutorialEnabled?: boolean;
+  accessToken?: string;
 }
 
 export interface UseBeginningReturn {
@@ -195,9 +195,10 @@ const EMPTY_ITEMS: NotificationsByType = {
 export function useBeginning({
   isAuthenticated,
   tutorialEnabled = true,
+  accessToken,
 }: UseBeginningParams): UseBeginningReturn {
   // In read-only mode (unauthenticated), skip Beginning entirely — go straight to 'done'
-  // so the app transitions to Middle immediately. Real notifications added in Phase 7.
+  // so the app transitions to Middle immediately.
   const skipBeginning = !isAuthenticated;
 
   const [state, setState] = useState<BeginningState>(() => {
@@ -210,19 +211,18 @@ export function useBeginning({
         passedStages: [],
       };
     }
-    const sequence = buildStageSequence(EMPTY_ITEMS, tutorialEnabled);
     return {
-      stage: sequence[0],
+      stage: 'tutorialNav' as BeginningStage,
       currentIndex: 0,
       items: EMPTY_ITEMS,
-      isLoading: false,
+      isLoading: true,
       passedStages: [],
     };
   });
 
   const stageSequenceRef = useRef<BeginningStage[]>([]);
 
-  // Initialize stage sequence
+  // Initialize stage sequence for unauthenticated, or fetch notifications for authenticated
   useEffect(() => {
     if (skipBeginning) {
       stageSequenceRef.current = ['done'];
@@ -230,17 +230,57 @@ export function useBeginning({
         ...prev,
         stage: 'done',
         currentIndex: 0,
+        isLoading: false,
       }));
       return;
     }
-    const sequence = buildStageSequence(EMPTY_ITEMS, tutorialEnabled);
-    stageSequenceRef.current = sequence;
-    setState(prev => ({
-      ...prev,
-      stage: sequence[0],
-      currentIndex: 0,
-    }));
-  }, [tutorialEnabled, skipBeginning]);
+
+    if (!accessToken) {
+      // Authenticated but no token yet — stay loading
+      return;
+    }
+
+    let cancelled = false;
+
+    setState(prev => ({ ...prev, isLoading: true }));
+
+    fetchAndTransformNotifications(accessToken)
+      .then(result => {
+        if (cancelled) return;
+
+        const items = result.byType;
+        const sequence = buildStageSequence(items, tutorialEnabled);
+        stageSequenceRef.current = sequence;
+
+        setState({
+          stage: sequence[0],
+          currentIndex: 0,
+          items,
+          isLoading: false,
+          passedStages: [],
+        });
+      })
+      .catch(err => {
+        if (cancelled) return;
+        console.error('Failed to fetch notifications for Beginning flow:', err);
+
+        // On error, proceed with empty notifications so the flow doesn't get stuck
+        const sequence = buildStageSequence(EMPTY_ITEMS, tutorialEnabled);
+        stageSequenceRef.current = sequence;
+
+        setState({
+          stage: sequence[0],
+          currentIndex: 0,
+          items: EMPTY_ITEMS,
+          isLoading: false,
+          passedStages: [],
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tutorialEnabled, skipBeginning, accessToken]);
 
   // Mark notifications as seen when Beginning flow completes
   useEffect(() => {
