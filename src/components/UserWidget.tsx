@@ -93,6 +93,18 @@ export function UserWidget({ className = '', onLoginRequest }: UserWidgetProps) 
         </div>
       )}
 
+      {/* Display name and handle */}
+      <div className="flex flex-col min-w-0 leading-tight">
+        {profile?.displayName && (
+          <span className="text-xs font-medium text-[var(--memphis-text)] truncate">
+            {profile.displayName}
+          </span>
+        )}
+        <span className="text-[10px] text-[var(--memphis-text-muted)] truncate">
+          @{profile?.handle || 'unknown'}
+        </span>
+      </div>
+
       {/* Logout button */}
       <button
         onClick={logout}

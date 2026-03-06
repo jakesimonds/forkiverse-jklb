@@ -1154,7 +1154,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-52: Update UserWidget for Mastodon
+- [x] TASK-52: Update UserWidget for Mastodon
 
   **Complexity:** Low
   **File:** `src/components/UserWidget.tsx`
