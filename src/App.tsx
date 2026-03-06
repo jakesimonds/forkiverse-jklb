@@ -249,6 +249,7 @@ function App() {
     isSubmittingComposer,
   } = usePostActions({
     isAuthenticated,
+    accessToken: session?.accessToken,
     focusTarget,
     currentPost,
     isInThreadView,
@@ -363,7 +364,7 @@ function App() {
       const currentSession = getCurrentSession();
       const metrics = currentSession?.metrics ?? createDefaultMetrics();
 
-      const result = await createAwardNominationPost(selectedPost, metrics, activity, image);
+      const result = await createAwardNominationPost(session!.accessToken, selectedPost, metrics, activity, image);
 
       if (result.success) {
         endSession();
@@ -1067,6 +1068,7 @@ function App() {
       isLoading={isLoading}
       error={error}
       login={login}
+      accessToken={session?.accessToken}
       // Navigation handlers (phase-aware: during Beginning, j/k navigate the flow)
       goToNextPost={effectiveGoToNext}
       goToPreviousPost={effectiveGoToPrev}

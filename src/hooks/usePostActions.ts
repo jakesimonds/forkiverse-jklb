@@ -30,6 +30,7 @@ export type FocusTarget = 'main' | 'quote';
  */
 export interface UsePostActionsParams {
   isAuthenticated: boolean;
+  accessToken?: string;
   focusTarget: FocusTarget;
   currentPost: Post | null;
   isInThreadView: boolean;
@@ -100,6 +101,7 @@ function getTargetPost(
  */
 export function usePostActions({
   isAuthenticated,
+  accessToken,
   focusTarget,
   currentPost,
   isInThreadView,
@@ -154,7 +156,7 @@ export function usePostActions({
 
     updatePostState(!originalIsLiked, originalIsLiked ? undefined : 'pending');
 
-    const result = await toggleLike(targetPost);
+    const result = await toggleLike(accessToken!, targetPost);
 
     if (!result.success) {
       updatePostState(originalIsLiked, originalLikeUri);
@@ -169,7 +171,7 @@ export function usePostActions({
         removeLikedPost(targetPost.uri);
       }
     }
-  }, [isAuthenticated, focusTarget, currentPost, isInThreadView, threadPosts, threadIndex, setFeedItems, setThreadPosts, setShowLoginPrompt]);
+  }, [isAuthenticated, accessToken, focusTarget, currentPost, isInThreadView, threadPosts, threadIndex, setFeedItems, setThreadPosts, setShowLoginPrompt]);
 
   const handleBoost = useCallback(async () => {
     if (!isAuthenticated) {
@@ -210,7 +212,7 @@ export function usePostActions({
 
     updatePostState(!originalIsReposted, originalIsReposted ? undefined : 'pending');
 
-    const result = await toggleRepost(targetPost);
+    const result = await toggleRepost(accessToken!, targetPost);
 
     if (!result.success) {
       updatePostState(originalIsReposted, originalRepostUri);
@@ -223,7 +225,7 @@ export function usePostActions({
         trackUnrepost();
       }
     }
-  }, [isAuthenticated, focusTarget, currentPost, isInThreadView, threadPosts, threadIndex, setFeedItems, setThreadPosts, setShowLoginPrompt]);
+  }, [isAuthenticated, accessToken, focusTarget, currentPost, isInThreadView, threadPosts, threadIndex, setFeedItems, setThreadPosts, setShowLoginPrompt]);
 
   const handleReply = useCallback(() => {
     if (!isAuthenticated) {
@@ -273,7 +275,7 @@ export function usePostActions({
 
     if (!authorDid) return;
 
-    const result = await unfollowAuthor(authorDid, authorDid);
+    const result = await unfollowAuthor(accessToken!, authorDid, authorDid);
 
     if (result.success) {
       showSuccess(`Unfollowed @${authorHandle || authorDid}`);
@@ -282,7 +284,7 @@ export function usePostActions({
       showError(`Failed to unfollow: ${result.error || 'Unknown error'}`);
       console.error('Failed to unfollow:', result.error);
     }
-  }, [isAuthenticated, focusTarget, currentPost, setShowLoginPrompt, showSuccess, showError]);
+  }, [isAuthenticated, accessToken, focusTarget, currentPost, setShowLoginPrompt, showSuccess, showError]);
 
   const handleFollow = useCallback(async () => {
     if (!isAuthenticated) {
@@ -319,7 +321,7 @@ export function usePostActions({
 
     updateAuthorFollowState(!originalIsFollowing, originalIsFollowing ? undefined : 'pending');
 
-    const result = await toggleFollow(authorDid, originalFollowUri);
+    const result = await toggleFollow(accessToken!, authorDid, originalFollowUri);
 
     if (!result.success) {
       updateAuthorFollowState(originalIsFollowing, originalFollowUri);
@@ -334,7 +336,7 @@ export function usePostActions({
         trackUnfollow();
       }
     }
-  }, [isAuthenticated, focusTarget, currentPost, isInThreadView, threadPosts, threadIndex, setFeedItems, setThreadPosts, setShowLoginPrompt, showSuccess, showError]);
+  }, [isAuthenticated, accessToken, focusTarget, currentPost, isInThreadView, threadPosts, threadIndex, setFeedItems, setThreadPosts, setShowLoginPrompt, showSuccess, showError]);
 
   const handleSubmitComposer = useCallback(async (text: string, mode?: 'reply' | 'quote') => {
     if (!isAuthenticated) return;
@@ -346,12 +348,12 @@ export function usePostActions({
     const effectiveMode = mode || 'reply';
 
     if (effectiveMode === 'reply' && composerTarget) {
-      result = await createReply(composerTarget, text);
+      result = await createReply(accessToken!, composerTarget, text);
       if (result.success) {
         trackReply();
       }
     } else if (effectiveMode === 'quote' && composerTarget) {
-      result = await createQuotePost(composerTarget, text);
+      result = await createQuotePost(accessToken!, composerTarget, text);
     } else {
       result = { success: false, error: 'Invalid composer mode' };
     }
@@ -364,7 +366,7 @@ export function usePostActions({
     } else {
       console.error('Failed to submit:', result.error);
     }
-  }, [isAuthenticated, composerTarget, closePanel]);
+  }, [isAuthenticated, accessToken, composerTarget, closePanel]);
 
   return {
     handleLike,

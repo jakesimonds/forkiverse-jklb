@@ -12,6 +12,7 @@ export interface ToggleLikeResult {
 }
 
 export async function toggleLike(
+  _accessToken: string,
   post: Post
 ): Promise<ToggleLikeResult> {
   return {
@@ -30,6 +31,7 @@ export interface ToggleRepostResult {
 }
 
 export async function toggleRepost(
+  _accessToken: string,
   post: Post
 ): Promise<ToggleRepostResult> {
   return {
@@ -48,6 +50,7 @@ export interface CreateReplyResult {
 }
 
 export async function createReply(
+  _accessToken: string,
   _post: Post,
   _text: string,
   _image?: File | null
@@ -66,6 +69,7 @@ export interface CreateQuotePostResult {
 }
 
 export async function createQuotePost(
+  _accessToken: string,
   _quotedPost: Post,
   _text: string,
   _image?: File | null
@@ -84,6 +88,7 @@ export interface CreatePostResult {
 }
 
 export async function createPost(
+  _accessToken: string,
   _text: string
 ): Promise<CreatePostResult> {
   return {
@@ -98,6 +103,7 @@ export interface UnfollowResult {
 }
 
 export async function unfollowAuthor(
+  _accessToken: string,
   _userDid: string,
   _authorDid: string
 ): Promise<UnfollowResult> {
@@ -115,6 +121,7 @@ export interface ToggleFollowResult {
 }
 
 export async function toggleFollow(
+  _accessToken: string,
   _authorDid: string,
   _currentFollowUri?: string
 ): Promise<ToggleFollowResult> {
@@ -134,6 +141,7 @@ export interface CreateAwardNominationPostResult {
 }
 
 export async function createAwardNominationPost(
+  _accessToken: string,
   _quotedPost: LikedPost | null,
   _metrics: SessionMetrics,
   _postText: string,

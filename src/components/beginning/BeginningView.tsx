@@ -18,6 +18,8 @@ interface BeginningViewProps {
   state: BeginningState;
   advance: () => void;
   goBack: () => void;
+  /** Access token for authenticated actions */
+  accessToken?: string;
   /** Setter for beginning component action handlers (like/boost/follow/reply) routed through useKeybindings */
   setBeginningActions?: (actions: {
     like?: () => void;
@@ -30,7 +32,7 @@ interface BeginningViewProps {
   onReplyToPost?: (post: Post) => void;
 }
 
-export function BeginningView({ state, advance, goBack: _goBack, setBeginningActions, onReplyToPost }: BeginningViewProps) {
+export function BeginningView({ state, advance, goBack: _goBack, accessToken, setBeginningActions, onReplyToPost }: BeginningViewProps) {
   // j/k keys are handled by useKeybindings in App.tsx (phase-aware effectiveGoToNext/Prev)
   // Action keys (l/b/f/v) are registered by child components via setBeginningActions
 
@@ -71,6 +73,7 @@ export function BeginningView({ state, advance, goBack: _goBack, setBeginningAct
           follower={state.items.followers[state.currentIndex]}
           index={state.currentIndex}
           total={state.items.followers.length}
+          accessToken={accessToken}
           setBeginningActions={setBeginningActions}
         />
       );
@@ -93,6 +96,7 @@ export function BeginningView({ state, advance, goBack: _goBack, setBeginningAct
           total={state.items.quotePosts.length}
           sectionLabel="you've been quote posted"
           accentColor="var(--memphis-yellow)"
+          accessToken={accessToken}
           setBeginningActions={setBeginningActions}
           onReplyToPost={onReplyToPost}
         />
@@ -106,6 +110,7 @@ export function BeginningView({ state, advance, goBack: _goBack, setBeginningAct
           total={state.items.replies.length}
           sectionLabel="your post got a reply"
           accentColor="var(--memphis-cyan)"
+          accessToken={accessToken}
           setBeginningActions={setBeginningActions}
           onReplyToPost={onReplyToPost}
         />
@@ -119,6 +124,7 @@ export function BeginningView({ state, advance, goBack: _goBack, setBeginningAct
           total={state.items.mentions.length}
           sectionLabel="somebody's ears are burning"
           accentColor="var(--memphis-pink)"
+          accessToken={accessToken}
           setBeginningActions={setBeginningActions}
           onReplyToPost={onReplyToPost}
         />

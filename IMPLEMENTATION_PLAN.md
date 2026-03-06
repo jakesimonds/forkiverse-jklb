@@ -795,7 +795,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-37: Thread access token into actions
+- [x] TASK-37: Thread access token into actions
 
   **Complexity:** Low
   **Files:** `src/lib/actions.ts`, `src/hooks/usePostActions.ts`, `src/App.tsx`

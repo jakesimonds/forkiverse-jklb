@@ -24,6 +24,8 @@ interface BeginningPostCardProps {
   sectionLabel: string;
   /** Accent color for outline and header (e.g., var(--memphis-yellow)) */
   accentColor: string;
+  /** Access token for authenticated actions */
+  accessToken?: string;
   /** Register action handlers with parent for centralized keybinding routing */
   setBeginningActions?: (actions: {
     like?: () => void;
@@ -42,6 +44,7 @@ export function BeginningPostCard({
   total,
   sectionLabel,
   accentColor,
+  accessToken,
   setBeginningActions,
   onReplyToPost,
 }: BeginningPostCardProps) {
@@ -57,7 +60,7 @@ export function BeginningPostCard({
     if (!post) return;
     const prevPost = post;
     setPost(p => p ? { ...p, isLiked: !p.isLiked, likeUri: p.isLiked ? undefined : 'pending' } : p);
-    const result = await toggleLike(post);
+    const result = await toggleLike(accessToken!, post);
     if (result.success) {
       setPost(p => p ? { ...p, isLiked: result.isLiked, likeUri: result.likeUri } : p);
     } else {
@@ -70,7 +73,7 @@ export function BeginningPostCard({
     if (!post) return;
     const prevPost = post;
     setPost(p => p ? { ...p, isReposted: !p.isReposted, repostUri: p.isReposted ? undefined : 'pending' } : p);
-    const result = await toggleRepost(post);
+    const result = await toggleRepost(accessToken!, post);
     if (result.success) {
       setPost(p => p ? { ...p, isReposted: result.isReposted, repostUri: result.repostUri } : p);
     } else {
@@ -84,7 +87,7 @@ export function BeginningPostCard({
     const prevPost = post;
     const wasFollowing = post.author.isFollowing;
     setPost(p => p ? { ...p, author: { ...p.author, isFollowing: !wasFollowing } } : p);
-    const result = await toggleFollow(post.author.did, wasFollowing ? post.author.followUri : undefined);
+    const result = await toggleFollow(accessToken!, post.author.did, wasFollowing ? post.author.followUri : undefined);
     if (result.success) {
       setPost(p => p ? { ...p, author: { ...p.author, isFollowing: result.isFollowing, followUri: result.followUri } } : p);
     } else {

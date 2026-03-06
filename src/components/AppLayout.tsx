@@ -124,6 +124,7 @@ export interface AppLayoutProps {
   isLoading: boolean;
   error: string | null;
   login: (handle: string) => void;
+  accessToken?: string;
 
   // Navigation handlers (phase-aware: during Beginning, j/k navigate the flow)
   goToNextPost: () => void;
@@ -366,6 +367,7 @@ export function AppLayout({
   isLoading,
   error,
   login,
+  accessToken,
   goToNextPost,
   goToPreviousPost,
   currentPostIndex: _currentPostIndex,
@@ -696,6 +698,7 @@ export function AppLayout({
                 state={beginningState}
                 advance={onBeginningAdvance}
                 goBack={onBeginningGoBack}
+                accessToken={accessToken}
                 setBeginningActions={setBeginningActions}
                 onReplyToPost={onBeginningReply}
               />

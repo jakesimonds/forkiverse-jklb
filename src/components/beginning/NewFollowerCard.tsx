@@ -22,6 +22,8 @@ interface NewFollowerCardProps {
   follower: BeginningNotification;
   index: number;
   total: number;
+  /** Access token for authenticated actions */
+  accessToken?: string;
   /** Register action handlers with parent for centralized keybinding routing */
   setBeginningActions?: (actions: {
     like?: () => void;
@@ -44,7 +46,7 @@ interface FollowerProfile {
   followUri?: string;
 }
 
-export function NewFollowerCard({ follower, index, total, setBeginningActions }: NewFollowerCardProps) {
+export function NewFollowerCard({ follower, index, total, accessToken, setBeginningActions }: NewFollowerCardProps) {
   const [profile, setProfile] = useState<FollowerProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isFollowPending, setIsFollowPending] = useState(false);
@@ -77,7 +79,7 @@ export function NewFollowerCard({ follower, index, total, setBeginningActions }:
       followUri: prev.isFollowing ? undefined : 'pending',
     } : prev);
 
-    const result = await toggleFollow(profile.did, profile.followUri);
+    const result = await toggleFollow(accessToken!, profile.did, profile.followUri);
 
     if (result.success) {
       setProfile(prev => prev ? {
