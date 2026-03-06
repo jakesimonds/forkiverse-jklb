@@ -8,6 +8,8 @@
 
 import { useEffect, useCallback, useState } from 'react';
 import { useSettings } from '../lib/SettingsContext';
+import { useAuth } from '../lib/AuthContext';
+import { useAvailableFeeds } from '../hooks/useAvailableFeeds';
 
 interface SectionCardProps {
   section: 'beginning' | 'middle' | 'end';
@@ -106,19 +108,32 @@ export function SectionCard({ section, onAdvance, onGoBack, handleKeys = true }:
  * Uses the settings context directly (same pattern as SettingsPanel).
  */
 function MiddleControls() {
-  const { settings, updateAwardSettings } = useSettings();
+  const { settings, updateFeed, updateAwardSettings } = useSettings();
+  const { isAuthenticated } = useAuth();
+  const availableFeeds = useAvailableFeeds({ isAuthenticated });
   const [editingCount, setEditingCount] = useState<string | null>(null);
+
+  // Default to 'local' if no feed is selected
+  const selectedFeed = settings.feed.algoFeed ?? 'local';
 
   return (
     <div className="w-full max-w-sm space-y-6">
-      {/* Feed type — Mastodon is chronological only (Local timeline) */}
+      {/* Feed type selector */}
       <div className="space-y-2">
         <label className="text-sm text-[var(--memphis-text-muted)]">
           Feed
         </label>
-        <div className="w-full px-4 py-2 rounded-md border border-[var(--memphis-cyan)]/30 bg-[var(--bg-primary,var(--memphis-bg))] text-[var(--memphis-text)] font-mono text-sm">
-          Local Timeline
-        </div>
+        <select
+          value={selectedFeed}
+          onChange={(e) => updateFeed({ algoFeed: e.target.value })}
+          className="w-full px-4 py-2 rounded-md border border-[var(--memphis-cyan)]/30 bg-[var(--bg-primary,var(--memphis-bg))] text-[var(--memphis-text)] font-mono text-sm cursor-pointer outline-none focus:border-[var(--memphis-cyan)]"
+        >
+          {availableFeeds.map((feed) => (
+            <option key={feed.uri} value={feed.uri}>
+              {feed.displayName}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Post count slider */}

@@ -767,7 +767,7 @@ Jake manually tests. Then we proceed to auth.
 
 ---
 
-- [ ] TASK-36: Wire authenticated feed selector
+- [x] TASK-36: Wire authenticated feed selector
 
   **Complexity:** Low
   **File:** `src/hooks/useAvailableFeeds.ts`, `src/components/SectionCard.tsx`

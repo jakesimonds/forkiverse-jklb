@@ -1,20 +1,34 @@
-// Hook for available feed options
-// Phase 0: AT Proto feed generators removed. Returns empty array.
-// Phase 5 (TASK-36) will add Mastodon feed options (Local, Federated, Home).
+// Hook for available Mastodon feed options
+// Returns Local + Federated always, Home when authenticated.
+
+export type MastodonFeedType = 'local' | 'federated' | 'home';
 
 export interface ResolvedFeed {
-  uri: string;
+  uri: MastodonFeedType;
   displayName: string;
   description?: string;
 }
+
+const PUBLIC_FEEDS: ResolvedFeed[] = [
+  { uri: 'local', displayName: 'Local', description: 'Posts from The Forkiverse' },
+  { uri: 'federated', displayName: 'Federated', description: 'Posts from all connected instances' },
+];
+
+const HOME_FEED: ResolvedFeed = {
+  uri: 'home',
+  displayName: 'Home',
+  description: 'Posts from people you follow',
+};
 
 export interface UseAvailableFeedsParams {
   isAuthenticated: boolean;
 }
 
 export function useAvailableFeeds({
-  isAuthenticated: _isAuthenticated,
+  isAuthenticated,
 }: UseAvailableFeedsParams): ResolvedFeed[] {
-  // Phase 0 stub: no feeds available yet
-  return [];
+  if (isAuthenticated) {
+    return [HOME_FEED, ...PUBLIC_FEEDS];
+  }
+  return PUBLIC_FEEDS;
 }

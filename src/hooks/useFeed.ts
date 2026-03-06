@@ -63,7 +63,7 @@ export function useFeed({
   isAuthenticated,
   isInitializing,
   accessToken,
-  feedSettings: _feedSettings,
+  feedSettings,
   chorusMemberDids: _chorusMemberDids,
   onChorusRefresh,
 }: UseFeedParams): UseFeedReturn {
@@ -99,6 +99,37 @@ export function useFeed({
     }
     setPrevIsAuthenticated(isAuthenticated);
   }, [isAuthenticated, onChorusRefresh, prevIsAuthenticated]);
+  // Determine the selected feed type (default to 'local')
+  const selectedFeed = feedSettings.algoFeed ?? 'local';
+
+  // Helper: fetch statuses based on selected feed type
+  function fetchForFeed(
+    feed: string,
+    params: { limit: number; max_id?: string },
+  ): Promise<MastodonStatus[]> {
+    if (feed === 'home' && isAuthenticated && accessToken) {
+      return fetchHomeTimeline(accessToken, params);
+    }
+    if (feed === 'federated') {
+      return fetchPublicTimeline({ local: false, limit: params.limit, max_id: params.max_id });
+    }
+    // Default: local
+    return fetchPublicTimeline({ local: true, limit: params.limit, max_id: params.max_id });
+  }
+
+  // Re-fetch when feed type changes
+  const prevFeedType = useRef(selectedFeed);
+  useEffect(() => {
+    if (prevFeedType.current !== selectedFeed) {
+      prevFeedType.current = selectedFeed;
+      hasFetched.current = false;
+      setFeedItems([]);
+      setCurrentItemIndex(0);
+      setFeedError(null);
+      setUsingFixtures(false);
+    }
+  }, [selectedFeed]);
+
   useEffect(() => {
     // Wait for auth initialization to complete before fetching
     if (isInitializing) return;
@@ -112,15 +143,8 @@ export function useFeed({
       setFeedError(null);
 
       try {
-        let statuses: MastodonStatus[];
-
-        if (isAuthenticated && accessToken) {
-          // Authenticated: fetch home timeline (posts from people you follow)
-          statuses = await fetchHomeTimeline(accessToken, { limit: 100 });
-        } else {
-          // Unauthenticated: fetch local public timeline
-          statuses = await fetchPublicTimeline({ local: true, limit: 40 });
-        }
+        const limit = selectedFeed === 'home' ? 100 : 40;
+        const statuses = await fetchForFeed(selectedFeed, { limit });
 
         if (cancelled) return;
 
@@ -149,7 +173,8 @@ export function useFeed({
 
     loadFeed();
     return () => { cancelled = true; };
-  }, [isInitializing, isAuthenticated, accessToken]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isInitializing, isAuthenticated, accessToken, selectedFeed]);
 
   // Load more posts (pagination via max_id)
   const loadMore = useCallback(async () => {
@@ -163,12 +188,7 @@ export function useFeed({
 
     isLoadingMore.current = true;
     try {
-      let statuses: MastodonStatus[];
-      if (isAuthenticated && accessToken) {
-        statuses = await fetchHomeTimeline(accessToken, { limit: 40, max_id: lastPostId });
-      } else {
-        statuses = await fetchPublicTimeline({ local: true, limit: 40, max_id: lastPostId });
-      }
+      const statuses = await fetchForFeed(selectedFeed, { limit: 40, max_id: lastPostId });
 
       if (statuses.length === 0) return;
 
@@ -191,7 +211,8 @@ export function useFeed({
     } finally {
       isLoadingMore.current = false;
     }
-  }, [feedItems, isAuthenticated, accessToken, usingFixtures]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [feedItems, isAuthenticated, accessToken, usingFixtures, selectedFeed]);
 
   // Derived state
   const currentItem = feedItems[currentItemIndex] ?? null;
