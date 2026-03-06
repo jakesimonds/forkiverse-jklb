@@ -78,7 +78,7 @@ export function LoginModal({ onLogin, isLoading = false, error = null }: LoginMo
               htmlFor="handle"
               className="block text-sm font-medium text-[var(--memphis-yellow)] mb-2"
             >
-              Your Mastodon handle
+              Your Forkiverse handle
             </label>
             <input
               type="text"
@@ -87,7 +87,7 @@ export function LoginModal({ onLogin, isLoading = false, error = null }: LoginMo
               onChange={(e) => setHandle(e.target.value)}
               onKeyDown={handleKeyDown}
               onFocus={onFocus}
-              placeholder="username or username@instance"
+              placeholder="e.g. jake or jake@theforkiverse.com"
               disabled={isLoading}
               autoFocus
               autoComplete="off"
@@ -102,7 +102,7 @@ export function LoginModal({ onLogin, isLoading = false, error = null }: LoginMo
             />
 
             <p className="mt-1.5 text-xs text-white/40">
-              Just a username? We'll assume theforkiverse.com
+              No need to type @theforkiverse.com — just your username works
             </p>
 
             {/* Typeahead Suggestions Dropdown */}

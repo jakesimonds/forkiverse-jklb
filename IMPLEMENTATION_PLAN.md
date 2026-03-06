@@ -1239,7 +1239,7 @@ Post-milestone fixes, deployment to forkiverse.jklb.social, and finishing touche
 
 ---
 
-- [ ] TASK-FV-57: Update login language for Mastodon
+- [x] TASK-FV-57: Update login language for Mastodon
 
   **Complexity:** Trivial
   **Files:** `src/components/LoginModal.tsx`

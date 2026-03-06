@@ -263,7 +263,7 @@ function InlineLoginForm({ login, isLoading }: { login: (handle: string) => void
           className="w-full px-2 py-1 rounded text-sm bg-white/10 border border-[var(--memphis-cyan)] text-white placeholder-white/40 focus:outline-none focus:border-[var(--memphis-pink)] disabled:opacity-50"
         />
         <span className="text-[9px] text-[var(--memphis-text-muted)] leading-tight">
-          your <a href="https://internethandle.org/" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--memphis-cyan)]">internet handle</a> (Mastodon account)
+          your Forkiverse username
         </span>
 
         {/* Typeahead dropdown - portaled to body so it escapes overflow:hidden parents */}
