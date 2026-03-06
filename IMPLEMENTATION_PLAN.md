@@ -1128,7 +1128,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-50: Wire useThread hook
+- [x] TASK-50: Wire useThread hook
 
   **Complexity:** Low
   **File:** `src/hooks/useThread.ts`

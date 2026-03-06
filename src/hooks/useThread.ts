@@ -1,16 +1,16 @@
 // useThread hook - React hook for thread view state management
 // Encapsulates thread state, navigation, and enter/exit logic
-// Phase 0: AT Proto removed. Uses stub fetch. Real Mastodon fetch in Phase 9.
+// Uses Mastodon context API via fetchThreadContextCached
 
 import { useState, useCallback } from 'react';
 import type { Post } from '../types';
-import { fetchThreadContextCached } from '../lib/thread';
+import { fetchThreadContextCached, clearThreadCacheEntry } from '../lib/thread';
 
 /**
  * Parameters for the useThread hook
  */
 export interface UseThreadParams {
-  // No agent needed — thread.ts stubs handle it
+  // Reserved for future options (e.g. cache TTL)
 }
 
 /**
@@ -52,6 +52,8 @@ export function useThread(_params?: UseThreadParams): UseThreadReturn {
   }, []);
 
   const enterThreadView = useCallback(async (post: Post) => {
+    // Clear stale cache so re-entering always fetches fresh replies
+    clearThreadCacheEntry(post.uri);
     const thread = await fetchThreadContextCached(post);
 
     if (thread.length >= 1) {

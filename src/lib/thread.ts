@@ -112,6 +112,14 @@ export async function fetchThreadContext(post: Post): Promise<ThreadPost[]> {
 }
 
 /**
+ * Clear a single entry from the thread cache.
+ * Useful when re-entering a thread to get fresh replies.
+ */
+export function clearThreadCacheEntry(uri: string): void {
+  threadCache.delete(uri);
+}
+
+/**
  * Fetch thread context with caching
  */
 export async function fetchThreadContextCached(
