@@ -1,5 +1,5 @@
 import type { Post, LikedPost, SessionMetrics } from '../types';
-import { favouriteStatus, unfavouriteStatus, reblogStatus, unreblogStatus } from './mastodon-client';
+import { favouriteStatus, unfavouriteStatus, reblogStatus, unreblogStatus, createStatus } from './mastodon-client';
 
 export interface ToggleLikeResult {
   success: boolean;
@@ -59,15 +59,21 @@ export interface CreateReplyResult {
 }
 
 export async function createReply(
-  _accessToken: string,
-  _post: Post,
-  _text: string,
+  accessToken: string,
+  post: Post,
+  text: string,
   _image?: File | null
 ): Promise<CreateReplyResult> {
-  return {
-    success: false,
-    error: 'Read-only mode',
-  };
+  const statusId = post.cid;
+  try {
+    const result = await createStatus(accessToken, {
+      status: text,
+      in_reply_to_id: statusId,
+    });
+    return { success: true, uri: `mastodon:${result.id}`, cid: result.id };
+  } catch (err) {
+    return { success: false, error: String(err) };
+  }
 }
 
 export interface CreateQuotePostResult {

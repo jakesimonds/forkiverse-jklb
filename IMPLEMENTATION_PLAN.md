@@ -870,7 +870,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-40: Implement reply
+- [x] TASK-40: Implement reply
 
   **Complexity:** Low
   **File:** `src/lib/actions.ts`
