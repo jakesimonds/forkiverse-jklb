@@ -74,7 +74,6 @@ export function getPhase(stage: StageView): 'beginning' | 'middle' | 'end' {
     case 'thread':
       return 'middle';
     case 'end-grid':
-    case 'atmosphere':
     case 'liked-posts-grid':
     case 'share':
     case 'end-stats':

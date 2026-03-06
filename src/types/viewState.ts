@@ -18,7 +18,6 @@ export type StageView =
   | { type: 'thread'; postIndex: number }
   // End
   | { type: 'end-grid' }
-  | { type: 'atmosphere' }
   | { type: 'liked-posts-grid' }
   | { type: 'share' }
   | { type: 'end-stats' }

@@ -25,7 +25,7 @@ interface LikedPostsGridProps {
   selectedPostUri?: string;
   /** Called to advance past the grid — only when a selection has been made */
   onAdvance: () => void;
-  /** Called to go back to atmosphere report */
+  /** Called to go back to the end grid */
   onGoBack: () => void;
 }
 

@@ -10,7 +10,6 @@ export { SettingsPanel } from './SettingsPanel';
 export { AwardNominationPanel } from './AwardNominationPanel';
 export { LikedPostsGrid } from './LikedPostsGrid';
 export { FullscreenMedia } from './FullscreenMedia';
-export { AtmosphereReport } from './AtmosphereReport';
 export { HotkeysPanel } from './HotkeysPanel';
 export { Toast } from './Toast';
 export type { ToastVariant, ToastProps } from './Toast';

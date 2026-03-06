@@ -3,7 +3,7 @@ import { AppLayout, SunsetPage, LoginModal } from './components';
 import { useAuth } from './lib/AuthContext';
 import { useSettings } from './lib/SettingsContext';
 import { useToast } from './lib/ToastContext';
-import { useFocusNavigation, useKeybindings, useFeed, useThread, usePostActions, useFullscreenMedia, useUnreadNotifications, useAtmosphereReport, useAuthorBanner, useBeginning, useEndFlow } from './hooks';
+import { useFocusNavigation, useKeybindings, useFeed, useThread, usePostActions, useFullscreenMedia, useUnreadNotifications, useAuthorBanner, useBeginning, useEndFlow } from './hooks';
 import { applyTheme } from './lib/theme';
 import { getPhase } from './lib/tutorials';
 import type { ViewState, PanelView, StageView } from './types';
@@ -187,18 +187,6 @@ function App() {
   useEffect(() => {
     setActiveLinkIndex(0);
   }, [currentPost?.uri]);
-
-  // Background atmosphere report pre-fetch
-  // Starts scanning chorus members' PDSes once after login when first post arrives
-  const {
-    records: atmosphereRecords,
-    isScanning: atmosphereScanning,
-    progress: atmosphereProgress,
-  } = useAtmosphereReport({
-    chorusMembers: chorusState.members,
-    isAuthenticated,
-    hasFirstPost: feedItems.length > 0,
-  });
 
   // Fetch current post author's banner/cover image (not included in feed API)
   const authorBanner = useAuthorBanner({ authorDid: currentPost?.author.did });
@@ -430,7 +418,6 @@ function App() {
       case 'award-liked':   setStage({ type: 'liked-posts-grid' }); break;
       case 'award-share':   setStage({ type: 'share' }); break;
       case 'stats':         setStage({ type: 'end-stats' }); break;
-      case 'atmosphere':    setStage({ type: 'atmosphere' }); break;
     }
   }, [endFlowState.isActive, endFlowState.stage, setStage]);
 
@@ -680,7 +667,7 @@ function App() {
   }, [viewState.panel, closePanel, openPanel]);
 
   /**
-   * Handle E key press — trigger the End flow (atmosphere → liked posts grid → share)
+   * Handle E key press — trigger the End flow (grid → award/stats/etc.)
    */
   const handleEnd = useCallback(() => {
     const phase = getPhase(viewState.stage);
@@ -775,7 +762,7 @@ function App() {
         case ' ': {
           e.preventDefault();
           // Import END_BUTTONS config inline to get button id
-          const END_BUTTON_IDS = ['award', 'stats', 'atmosphere', 'clipboard', 'another', 'logout', 'empty1', 'empty2', 'empty3'];
+          const END_BUTTON_IDS = ['award', 'stats', 'empty0', 'clipboard', 'another', 'logout', 'empty1', 'empty2', 'empty3'];
           const id = END_BUTTON_IDS[idx];
           if (id && !id.startsWith('empty')) {
             handleEndButton(id);
@@ -1103,10 +1090,6 @@ function App() {
       clearUnreadNotifications={clearUnreadNotifications}
       // Reply notification handler
       onReplyNotificationClick={handleReplyNotificationClick}
-      // Atmosphere report (pre-fetched data)
-      atmosphereRecords={atmosphereRecords}
-      atmosphereScanning={atmosphereScanning}
-      atmosphereProgress={atmosphereProgress}
       // Link cycling state for O/Shift+O
       activeUrl={currentLinks[activeLinkIndex]?.url}
       // Quote focus state for Shift+J/K

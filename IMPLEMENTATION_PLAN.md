@@ -1208,7 +1208,7 @@ Post-milestone fixes, deployment to forkiverse.jklb.social, and finishing touche
 
 ---
 
-- [ ] TASK-FV-55: Deploy to forkiverse.jklb.social
+- [ ] BLOCKED: TASK-FV-55: Deploy to forkiverse.jklb.social — Needs Cloudflare Pages dashboard access, DNS CNAME setup, and wrangler deploy credentials. Cannot be done by Claude Code.
 
   **Complexity:** Medium
   **Files:** `wrangler.toml`, Cloudflare Pages dashboard, DNS
@@ -1224,7 +1224,7 @@ Post-milestone fixes, deployment to forkiverse.jklb.social, and finishing touche
 
 ---
 
-- [ ] TASK-FV-56: Clean up dead code from removed features
+- [x] TASK-FV-56: Clean up dead code from removed features
 
   **Complexity:** Low
   **Files:** Various

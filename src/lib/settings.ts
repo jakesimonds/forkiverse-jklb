@@ -21,7 +21,6 @@ export const DEFAULT_EXPLANATION_PROMPT =
 export const DEFAULT_FEED_SETTINGS: FeedSettings = {
   chorusEnabled: true,
   algoFeed: null,  // Chronological (Following) — same as Mastodon's default
-  atmosphereEnabled: false,  // Off by default — experimental feature
   coverPhotoEnabled: true,
   coverPhotoPosition: 'tile',
   postTextSize: 'medium',
@@ -78,7 +77,6 @@ export function getSettings(): Settings {
     feed: {
       chorusEnabled: savedFeed.chorusEnabled ?? DEFAULT_FEED_SETTINGS.chorusEnabled,
       algoFeed: savedFeed.algoFeed ?? DEFAULT_FEED_SETTINGS.algoFeed,
-      atmosphereEnabled: savedFeed.atmosphereEnabled ?? DEFAULT_FEED_SETTINGS.atmosphereEnabled,
       coverPhotoEnabled: savedFeed.coverPhotoEnabled ?? DEFAULT_FEED_SETTINGS.coverPhotoEnabled,
       coverPhotoPosition: savedFeed.coverPhotoPosition ?? DEFAULT_FEED_SETTINGS.coverPhotoPosition,
       postTextSize: savedFeed.postTextSize ?? DEFAULT_FEED_SETTINGS.postTextSize,

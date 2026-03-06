@@ -45,7 +45,6 @@ export interface Session {
 export interface FeedSettings {
   chorusEnabled: boolean;
   algoFeed: string | null;  // Feed type or null for "Chronological"
-  atmosphereEnabled: boolean;  // Show Atmosphere Report (chorus members' PDS activity)
   coverPhotoEnabled: boolean;  // Show author's cover/banner photo behind post card
   coverPhotoPosition: 'top' | 'bottom' | 'tile';  // Pin cover photo to top, bottom, or tile to fill screen
   postTextSize: 'small' | 'medium' | 'large';  // Scale text in PostCard

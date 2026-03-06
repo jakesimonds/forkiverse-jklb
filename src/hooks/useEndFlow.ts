@@ -5,7 +5,7 @@
  * Each button either performs an instant action or opens a sub-flow
  * that renders inside an EndSubFlowWrapper.
  *
- * Stages: grid → (award-liked → award-share) | stats | atmosphere
+ * Stages: grid → (award-liked → award-share) | stats
  * Sub-flows return to grid via returnToGrid().
  */
 
@@ -13,7 +13,7 @@ import { useState, useCallback } from 'react';
 import type { LikedPost } from '../types';
 
 /** Top-level: grid or a sub-flow */
-export type EndFlowStage = 'grid' | 'award-liked' | 'award-share' | 'stats' | 'atmosphere';
+export type EndFlowStage = 'grid' | 'award-liked' | 'award-share' | 'stats';
 
 export interface EndFlowState {
   stage: EndFlowStage;
@@ -66,7 +66,6 @@ export function useEndFlow(): UseEndFlowReturn {
       switch (id) {
         case 'award':      return { ...prev, stage: 'award-liked' as const };
         case 'stats':       return { ...prev, stage: 'stats' as const };
-        case 'atmosphere':  return { ...prev, stage: 'atmosphere' as const };
         // 'another', 'logout', 'clipboard' are instant actions handled by App.tsx
         default:            return prev;
       }

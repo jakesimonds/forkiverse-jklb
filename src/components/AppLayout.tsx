@@ -30,7 +30,6 @@ import {
   calculateHoverPosition,
   HotkeyTooltip,
   calculateTooltipPosition,
-  AtmosphereReport,
 } from './index';
 import { useHandleTypeahead } from '../hooks/useHandleTypeahead';
 import type { HotkeyTooltipData } from './HotkeyTooltip';
@@ -54,7 +53,7 @@ import { EndSubFlowWrapper } from './end/EndSubFlowWrapper';
 import type { ChorusState } from '../lib/chorus';
 import type { Post, FeedItem, Settings, LikedPost, SessionMetrics } from '../types';
 import type { ComposerMode } from './ComposerPanel';
-import type { PlayerFMTrack } from './SettingsPanel';
+
 
 /**
  * Props for the AppLayout component
@@ -162,10 +161,6 @@ export interface AppLayoutProps {
   // Reply notification handler
   onReplyNotificationClick?: (replyUri: string) => void;
 
-  // Atmosphere report (pre-fetched data from useAtmosphereReport hook)
-  atmosphereRecords: import('../hooks/useAtmosphereReport').AtmosphereRecord[];
-  atmosphereScanning: boolean;
-  atmosphereProgress: { current: number; total: number };
   // End flow state machine
   endFlowState: EndFlowState;
   onEndButton: (id: string) => void;
@@ -179,9 +174,6 @@ export interface AppLayoutProps {
   onQuit: () => void;
 
 
-  // Background music tracks for settings dropdown
-  tracks?: PlayerFMTrack[];
-  isLoadingTracks?: boolean;
 
   // Link cycling state for O/Shift+O
   activeUrl?: string;
@@ -386,9 +378,6 @@ export function AppLayout({
   handleShowHotkeys,
   clearUnreadNotifications: _clearUnreadNotifications,
   onReplyNotificationClick: _onReplyNotificationClick,
-  atmosphereRecords,
-  atmosphereScanning,
-  atmosphereProgress,
   endFlowState,
   onEndButton,
   onEndHoverButton,
@@ -397,8 +386,6 @@ export function AppLayout({
   onEndFlowGoBackAward,
   onEndFlowSelectPost,
   onQuit,
-  tracks = [],
-  isLoadingTracks = false,
   activeUrl,
   isFocusedOnQuote = false,
 }: AppLayoutProps) {
@@ -615,7 +602,7 @@ export function AppLayout({
           return (
             <div className="postcard-container">
               <ContentPanel title="Settings" onClose={onClosePanel}>
-                <SettingsPanel tracks={tracks} isLoadingTracks={isLoadingTracks} />
+                <SettingsPanel />
               </ContentPanel>
             </div>
           );
@@ -787,20 +774,6 @@ export function AppLayout({
               onHoverButton={onEndHoverButton}
               highlightedIndex={endFlowState.highlightedIndex}
             />
-          </div>
-        );
-
-      case 'atmosphere':
-        return (
-          <div className="notification-grid-container">
-            <EndSubFlowWrapper onBack={onEndReturnToGrid}>
-              <AtmosphereReport
-                cachedRecords={atmosphereRecords}
-                isScanning={atmosphereScanning}
-                progress={atmosphereProgress}
-                onClose={onEndReturnToGrid}
-              />
-            </EndSubFlowWrapper>
           </div>
         );
 
