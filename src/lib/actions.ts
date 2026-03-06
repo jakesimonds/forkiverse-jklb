@@ -1,8 +1,5 @@
-// User actions for interacting with posts
-// Phase 0: All write operations are no-ops (read-only mode).
-// Real Mastodon API calls added in Phase 6.
-
 import type { Post, LikedPost, SessionMetrics } from '../types';
+import { favouriteStatus, unfavouriteStatus } from './mastodon-client';
 
 export interface ToggleLikeResult {
   success: boolean;
@@ -12,15 +9,21 @@ export interface ToggleLikeResult {
 }
 
 export async function toggleLike(
-  _accessToken: string,
+  accessToken: string,
   post: Post
 ): Promise<ToggleLikeResult> {
-  return {
-    success: false,
-    isLiked: post.isLiked,
-    likeUri: post.likeUri,
-    error: 'Read-only mode',
-  };
+  const statusId = post.cid;
+  try {
+    if (post.isLiked) {
+      await unfavouriteStatus(accessToken, statusId);
+      return { success: true, isLiked: false };
+    } else {
+      await favouriteStatus(accessToken, statusId);
+      return { success: true, isLiked: true, likeUri: statusId };
+    }
+  } catch (err) {
+    return { success: false, isLiked: post.isLiked, likeUri: post.likeUri, error: String(err) };
+  }
 }
 
 export interface ToggleRepostResult {

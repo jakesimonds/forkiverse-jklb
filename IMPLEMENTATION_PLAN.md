@@ -812,7 +812,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-38: Implement like/unlike (favourite)
+- [x] TASK-38: Implement like/unlike (favourite)
 
   **Complexity:** Low
   **File:** `src/lib/actions.ts`
