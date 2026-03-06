@@ -1072,7 +1072,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-47: Wire End screen grid
+- [x] TASK-47: Wire End screen grid
 
   **Complexity:** Low
   **File:** `src/components/end/EndScreenGrid.tsx`
