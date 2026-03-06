@@ -1001,7 +1001,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-43: Fetch Mastodon notifications
+- [x] TASK-43: Fetch Mastodon notifications
 
   **Complexity:** Medium
   **File:** `src/lib/notifications.ts` (rewrite), `src/hooks/useBeginning.ts`
