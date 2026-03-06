@@ -11,6 +11,7 @@ import { STORAGE_KEYS } from '../types';
 import { TEST_NOTIFICATIONS } from './flags';
 import { fetchNotifications } from './mastodon-client';
 import type { MastodonNotification, MastodonAccount } from './mastodon-types';
+import { parseMastodonHTML } from './mastodon-html';
 import type {
   NotificationsByType,
   BeginningNotification,
@@ -146,6 +147,10 @@ function mastodonAccountToActor(account: MastodonAccount): NotificationActor {
     handle: account.acct,
     displayName: account.display_name || undefined,
     avatar: account.avatar,
+    description: account.note
+      ? parseMastodonHTML(account.note).text.trim() || undefined
+      : undefined,
+    profileUrl: account.url,
   };
 }
 

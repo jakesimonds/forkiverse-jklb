@@ -35,6 +35,8 @@ export interface NotificationHoverData {
     handle: string;
     displayName?: string;
     avatar?: string;
+    description?: string;
+    profileUrl?: string;
   };
   /** URI of the subject post (for like/repost/quote/reply/mention) */
   reasonSubject?: string;
@@ -121,6 +123,8 @@ export function NotificationHover({
       handle: actor.handle,
       displayName: actor.displayName,
       avatar: actor.avatar,
+      description: actor.description,
+      profileUrl: actor.profileUrl,
     };
     return (
       <ProfileHover

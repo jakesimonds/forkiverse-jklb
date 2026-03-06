@@ -223,6 +223,8 @@ export function UnactionableItemsView({ slides, currentIndex }: UnactionableItem
       handle: actor.handle,
       displayName: actor.displayName,
       avatar: actor.avatar,
+      description: actor.description,
+      profileUrl: actor.profileUrl,
     };
     profileCacheRef.current.set(actor.did, basicProfile);
     setHoveredProfile(basicProfile);

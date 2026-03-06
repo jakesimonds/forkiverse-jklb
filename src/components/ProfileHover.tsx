@@ -27,6 +27,8 @@ export interface ProfileHoverData {
   displayName?: string;
   avatar?: string;
   description?: string;
+  /** Native profile URL on the instance */
+  profileUrl?: string;
   /** User's website URL from their profile record (optional override) */
   website?: string;
 }
@@ -95,15 +97,6 @@ export function calculateHoverPosition(
   }
 
   return { top, left };
-}
-
-/**
- * Derive a URL from the user's handle.
- * For now, always link to theforkiverse.com profile.
- * Phase 9 (TASK-51) will handle multi-instance profiles properly.
- */
-function getHandleUrl(handle: string): string {
-  return `https://theforkiverse.com/@${handle}`;
 }
 
 /**
@@ -205,14 +198,13 @@ export function ProfileHover({
 }: ProfileHoverProps) {
   if (!isVisible) return null;
 
-  const { handle, displayName, avatar, description, website } = profile;
+  const { handle, displayName, avatar, description, profileUrl, website } = profile;
 
-  // Mastodon profile URL for avatar link
-  const profileUrl = `https://theforkiverse.com/@${handle}`;
+  // Use native profile URL if available, otherwise derive from handle
+  const resolvedProfileUrl = profileUrl || `https://theforkiverse.com/@${handle}`;
 
-  // Derive handle URL
-  // Allow explicit website prop to override the derived URL
-  const handleUrl = website || getHandleUrl(handle);
+  // Handle click URL: website override → profile URL
+  const handleUrl = website || resolvedProfileUrl;
 
   return (
     <div
@@ -232,7 +224,7 @@ export function ProfileHover({
       <div className="flex items-start gap-3 mb-3">
         {/* Avatar - clickable to Mastodon profile */}
         <a
-          href={profileUrl}
+          href={resolvedProfileUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="flex-shrink-0 hover:opacity-80 transition-opacity"

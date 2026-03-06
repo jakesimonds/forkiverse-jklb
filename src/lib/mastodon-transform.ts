@@ -22,11 +22,17 @@ export function transformAccount(account: MastodonAccount): PostAuthor {
     ? account.header
     : undefined;
 
+  // Strip HTML from bio (account.note is HTML)
+  const description = account.note
+    ? parseMastodonHTML(account.note).text.trim() || undefined
+    : undefined;
+
   return {
     did: account.id,
     handle: account.acct,
     displayName: account.display_name || undefined,
     avatar: account.avatar,
+    description,
     banner,
     profileUrl: account.url,
   };

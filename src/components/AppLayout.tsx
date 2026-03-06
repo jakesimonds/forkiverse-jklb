@@ -516,7 +516,7 @@ export function AppLayout({
 
   // Handle mouse enter on a chorus avatar
   const handleAvatarMouseEnter = useCallback(async (
-    member: { did: string; handle: string; displayName?: string; avatar?: string },
+    member: { did: string; handle: string; displayName?: string; avatar?: string; description?: string; profileUrl?: string },
     event: React.MouseEvent<HTMLDivElement>
   ) => {
     // Clear any pending timeout
@@ -544,11 +544,11 @@ export function AppLayout({
       handle: member.handle,
       displayName: member.displayName,
       avatar: member.avatar,
+      description: member.description,
+      profileUrl: member.profileUrl,
     };
     setHoveredProfile(basicProfile);
 
-    // Phase 0: No profile fetching. Cache the basic profile.
-    // Phase 9 (TASK-51) will fetch full Mastodon profiles.
     profileCacheRef.current.set(member.did, basicProfile);
   }, []);
 

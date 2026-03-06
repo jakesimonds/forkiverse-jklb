@@ -1139,7 +1139,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-51: Update ProfileHover for Mastodon profiles
+- [x] TASK-51: Update ProfileHover for Mastodon profiles
 
   **Complexity:** Low
   **File:** `src/components/ProfileHover.tsx`

@@ -95,6 +95,8 @@ export interface ChorusMember {
   handle: string;        // e.g., "alice@theforkiverse.com"
   displayName?: string;  // e.g., "Alice"
   avatar?: string;       // Avatar URL
+  description?: string;  // Bio/about text (HTML-stripped)
+  profileUrl?: string;   // Native profile URL on the instance
   enteredAt: number;     // Timestamp when member entered chorus (for FIFO eviction)
   interactionType?: ChorusInteractionType;  // How member entered (for avatar color-coding)
 }
@@ -127,6 +129,7 @@ export interface PostAuthor {
   handle: string;
   displayName?: string;
   avatar?: string;
+  description?: string;    // Bio/about text (HTML-stripped)
   banner?: string;         // Profile cover/banner image URL
   profileUrl?: string;     // Native profile URL on the instance
   isFollowing?: boolean;   // True if authenticated user follows this author

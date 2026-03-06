@@ -4,6 +4,7 @@
 
 import type { ChorusMember, ChorusInteractionType } from '../types';
 import type { MastodonNotification } from './mastodon-types';
+import { parseMastodonHTML } from './mastodon-html';
 
 /**
  * Maximum number of members in the chorus grid
@@ -193,6 +194,8 @@ export interface ChorusNotification {
     handle: string;
     displayName?: string;
     avatar?: string;
+    description?: string;
+    profileUrl?: string;
   };
   reason: string;
   isRead: boolean;
@@ -233,7 +236,7 @@ export function extractMembersFromNotifications(
   const members: ChorusMember[] = [];
 
   for (const notification of notifications) {
-    const { did, handle, displayName, avatar } = notification.author;
+    const { did, handle, displayName, avatar, description, profileUrl } = notification.author;
 
     if (seenDids.has(did)) {
       continue;
@@ -245,6 +248,8 @@ export function extractMembersFromNotifications(
       handle,
       displayName,
       avatar,
+      description,
+      profileUrl,
       enteredAt: Date.now(),
       interactionType: mapReasonToInteractionType(notification.reason),
     });
@@ -308,6 +313,10 @@ export function mastodonToChorusNotifications(
         handle: notif.account.acct,
         displayName: notif.account.display_name || undefined,
         avatar: notif.account.avatar,
+        description: notif.account.note
+          ? parseMastodonHTML(notif.account.note).text.trim() || undefined
+          : undefined,
+        profileUrl: notif.account.url,
       },
       reason,
       isRead: false,

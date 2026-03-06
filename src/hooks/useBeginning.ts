@@ -25,6 +25,8 @@ export interface NotificationActor {
   handle: string;
   displayName?: string;
   avatar?: string;
+  description?: string;
+  profileUrl?: string;
 }
 
 export interface BeginningNotification {
