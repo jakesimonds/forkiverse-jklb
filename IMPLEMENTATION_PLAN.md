@@ -935,7 +935,7 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ---
 
-- [ ] TASK-42: Implement follow/unfollow
+- [x] TASK-42: Implement follow/unfollow
 
   **Complexity:** Low
   **File:** `src/lib/actions.ts`

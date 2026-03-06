@@ -1,5 +1,5 @@
 import type { Post, LikedPost, SessionMetrics } from '../types';
-import { favouriteStatus, unfavouriteStatus, reblogStatus, unreblogStatus, createStatus } from './mastodon-client';
+import { favouriteStatus, unfavouriteStatus, reblogStatus, unreblogStatus, createStatus, followAccount, unfollowAccount } from './mastodon-client';
 
 export interface ToggleLikeResult {
   success: boolean;
@@ -135,14 +135,16 @@ export interface UnfollowResult {
 }
 
 export async function unfollowAuthor(
-  _accessToken: string,
+  accessToken: string,
   _userDid: string,
-  _authorDid: string
+  authorDid: string
 ): Promise<UnfollowResult> {
-  return {
-    success: false,
-    error: 'Read-only mode',
-  };
+  try {
+    await unfollowAccount(accessToken, authorDid);
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: String(err) };
+  }
 }
 
 export interface ToggleFollowResult {
@@ -153,16 +155,21 @@ export interface ToggleFollowResult {
 }
 
 export async function toggleFollow(
-  _accessToken: string,
-  _authorDid: string,
-  _currentFollowUri?: string
+  accessToken: string,
+  authorDid: string,
+  currentFollowUri?: string
 ): Promise<ToggleFollowResult> {
-  return {
-    success: false,
-    isFollowing: !!_currentFollowUri,
-    followUri: _currentFollowUri,
-    error: 'Read-only mode',
-  };
+  try {
+    if (currentFollowUri) {
+      const rel = await unfollowAccount(accessToken, authorDid);
+      return { success: true, isFollowing: rel.following };
+    } else {
+      const rel = await followAccount(accessToken, authorDid);
+      return { success: true, isFollowing: rel.following, followUri: authorDid };
+    }
+  } catch (err) {
+    return { success: false, isFollowing: !!currentFollowUri, followUri: currentFollowUri, error: String(err) };
+  }
 }
 
 export interface CreateAwardNominationPostResult {
