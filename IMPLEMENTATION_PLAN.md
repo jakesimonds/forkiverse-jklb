@@ -1192,7 +1192,7 @@ Post-milestone fixes, deployment to forkiverse.jklb.social, and finishing touche
 
 ---
 
-- [ ] TASK-FV-54: Populate Like Chorus from notifications
+- [x] TASK-FV-54: Populate Like Chorus from notifications
 
   **Complexity:** Medium
   **Files:** `src/hooks/useFeed.ts`, `src/App.tsx`, `src/lib/chorus.ts`

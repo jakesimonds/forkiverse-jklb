@@ -11,8 +11,10 @@ import { getCachedReplies } from './lib/feed';
 // Note: action functions are now called from usePostActions hook
 import {
   createInitialChorusState,
+  populateChorusFromMastodonNotifications,
   type ChorusState,
 } from './lib/chorus';
+import type { MastodonNotification } from './lib/mastodon-types';
 import {
   startSession,
   getCurrentSession,
@@ -63,6 +65,9 @@ function App() {
   // Derived: is the current stage a thread view?
   const isInThreadView = viewState.stage.type === 'thread';
 
+  // Chorus state for the right sidebar
+  const [chorusState, setChorusState] = useState<ChorusState>(createInitialChorusState);
+
   // Beginning flow: fetches notifications and provides stage navigation
   const {
     state: beginningState,
@@ -75,10 +80,10 @@ function App() {
     isAuthenticated,
     tutorialEnabled: settings.tutorial,
     accessToken: session?.accessToken,
+    onRawNotifications: useCallback((notifications: MastodonNotification[]) => {
+      setChorusState(prev => populateChorusFromMastodonNotifications(prev, notifications));
+    }, []),
   });
-
-  // Chorus state for the right sidebar
-  const [chorusState, setChorusState] = useState<ChorusState>(createInitialChorusState);
 
   // Staged chorus: during Beginning, only show avatars from stages the user has passed.
   // During Middle/End, show the full chorus.

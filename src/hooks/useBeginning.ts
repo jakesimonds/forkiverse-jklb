@@ -78,6 +78,7 @@ export interface UseBeginningParams {
   isAuthenticated: boolean;
   tutorialEnabled?: boolean;
   accessToken?: string;
+  onRawNotifications?: (notifications: import('../lib/mastodon-types').MastodonNotification[]) => void;
 }
 
 export interface UseBeginningReturn {
@@ -198,6 +199,7 @@ export function useBeginning({
   isAuthenticated,
   tutorialEnabled = true,
   accessToken,
+  onRawNotifications,
 }: UseBeginningParams): UseBeginningReturn {
   // In read-only mode (unauthenticated), skip Beginning entirely — go straight to 'done'
   // so the app transitions to Middle immediately.
@@ -261,6 +263,11 @@ export function useBeginning({
           isLoading: false,
           passedStages: [],
         });
+
+        // Expose raw notifications for chorus population
+        if (onRawNotifications && result.raw.length > 0) {
+          onRawNotifications(result.raw);
+        }
       })
       .catch(err => {
         if (cancelled) return;
