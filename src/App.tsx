@@ -3,7 +3,7 @@ import { AppLayout, SunsetPage, LoginModal } from './components';
 import { useAuth } from './lib/AuthContext';
 import { useSettings } from './lib/SettingsContext';
 import { useToast } from './lib/ToastContext';
-import { useFocusNavigation, useKeybindings, useFeed, useThread, usePostActions, useFullscreenMedia, useUnreadNotifications, useAtmosphereReport, useAuthorBanner, useBackgroundMusic, useBeginning, useEndFlow } from './hooks';
+import { useFocusNavigation, useKeybindings, useFeed, useThread, usePostActions, useFullscreenMedia, useUnreadNotifications, useAtmosphereReport, useAuthorBanner, useBeginning, useEndFlow } from './hooks';
 import { applyTheme } from './lib/theme';
 import { getPhase } from './lib/tutorials';
 import type { ViewState, PanelView, StageView } from './types';
@@ -211,13 +211,6 @@ function App() {
   })();
   const beginningBanner = useAuthorBanner({ authorDid: beginningAuthorDid });
 
-  // Background music — fetch Player FM liked tracks and manage audio playback
-  const { tracks: musicTracks, isLoadingTracks: musicLoadingTracks } = useBackgroundMusic({
-    did: null, // Phase 0: no session DID yet
-    isAuthenticated,
-    musicSettings: settings.music,
-    appPhase: getPhase(viewState.stage),
-  });
 
   // End flow state machine: grid → sub-flows → grid
   const {
@@ -362,10 +355,14 @@ function App() {
   ) => {
     setIsSubmittingAward(true);
     try {
+      if (!session?.accessToken) {
+        showError('Not logged in');
+        return;
+      }
       const currentSession = getCurrentSession();
       const metrics = currentSession?.metrics ?? createDefaultMetrics();
 
-      const result = await createAwardNominationPost(session!.accessToken, selectedPost, metrics, activity, image);
+      const result = await createAwardNominationPost(session.accessToken, selectedPost, metrics, activity, image);
 
       if (result.success) {
         endSession();
@@ -1105,9 +1102,6 @@ function App() {
       atmosphereRecords={atmosphereRecords}
       atmosphereScanning={atmosphereScanning}
       atmosphereProgress={atmosphereProgress}
-      // Background music tracks for settings dropdown
-      tracks={musicTracks}
-      isLoadingTracks={musicLoadingTracks}
       // Link cycling state for O/Shift+O
       activeUrl={currentLinks[activeLinkIndex]?.url}
       // Quote focus state for Shift+J/K

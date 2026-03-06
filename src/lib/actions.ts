@@ -190,16 +190,25 @@ export async function createAwardNominationPost(
     return { success: false, error: 'No post selected for nomination' };
   }
 
-  // Construct the quoted post URL for inclusion in the nomination
-  const quotedPostUrl = `https://theforkiverse.com/@${quotedPost.authorHandle}/${quotedPost.cid}`;
-  const fullText = `${postText}\n\n${quotedPostUrl}`;
+  const statusId = quotedPost.cid;
 
   try {
+    // Use quote_id for a proper quote post (Mastodon 4.x+)
     const result = await createStatus(accessToken, {
-      status: fullText,
+      status: postText,
+      quote_id: statusId,
     });
     return { success: true, uri: `mastodon:${result.id}`, cid: result.id };
   } catch (err) {
-    return { success: false, error: String(err) };
+    // Fallback: include the post URL in the text body for instances without quote support
+    const quotedPostUrl = `https://theforkiverse.com/@${quotedPost.authorHandle}/${quotedPost.cid}`;
+    try {
+      const fallbackResult = await createStatus(accessToken, {
+        status: `${postText}\n\n${quotedPostUrl}`,
+      });
+      return { success: true, uri: `mastodon:${fallbackResult.id}`, cid: fallbackResult.id };
+    } catch (fallbackErr) {
+      return { success: false, error: String(fallbackErr) };
+    }
   }
 }

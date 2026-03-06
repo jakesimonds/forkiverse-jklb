@@ -1167,7 +1167,89 @@ The API functions already exist in `mastodon-client.ts` (`favouriteStatus`, `unf
 
 ★ **MILESTONE 4: Tier 3 — Full JKLB (localhost)** ★
 
-> Phase 10 (Deploy: TASK-55–58) moved to `IMPLEMENTATION_FUTURE.md` — staying on localhost for now.
+---
+
+## Phase 11: Polish & Deploy
+
+Post-milestone fixes, deployment to forkiverse.jklb.social, and finishing touches.
+
+---
+
+- [x] TASK-FV-53: Award nomination — use Mastodon quote post
+
+  **Complexity:** Low
+  **Files:** `src/lib/actions.ts`, `src/components/AwardNominationPanel.tsx`
+
+  Currently the award just appends a URL to the post text. The Forkiverse (Mastodon 4.5.7+)
+  supports `quote_id` in the `POST /api/v1/statuses` body. Use that to create a proper
+  quote post instead of a plain text link.
+
+  1. Update `createAwardNominationPost()` to pass `quote_id: quotedPost.cid` in the status params
+  2. Remove the URL-appended-to-text fallback (or keep as fallback for instances without quote support)
+  3. Fix the `session!.accessToken` null crash — the `!` non-null assertion fails when session is null
+
+  **Verify:** Award nomination creates a real quote post on theforkiverse.com with the quoted status rendered as an embed.
+
+---
+
+- [ ] TASK-FV-54: Populate Like Chorus from notifications
+
+  **Complexity:** Medium
+  **Files:** `src/hooks/useFeed.ts`, `src/App.tsx`, `src/lib/chorus.ts`
+
+  The chorus state management (`chorus.ts`) is fully implemented and wired to Mastodon notification
+  types, but `populateChorusFromMastodonNotifications()` is never called. The chorus grid stays empty.
+
+  1. During the Beginning flow (after notifications are fetched), call `populateChorusFromMastodonNotifications()` with the fetched notifications
+  2. Wire the result into `setChorusState` so avatars appear in the top/right bar
+  3. Verify FIFO eviction works when chorus exceeds max size
+
+  **Verify:** After login, chorus avatars appear from users who liked/boosted/replied/followed you.
+
+---
+
+- [ ] TASK-FV-55: Deploy to forkiverse.jklb.social
+
+  **Complexity:** Medium
+  **Files:** `wrangler.toml`, Cloudflare Pages dashboard, DNS
+
+  1. Add CNAME record for `forkiverse.jklb.social` → Cloudflare Pages
+  2. Add custom domain in CF Pages dashboard for the `jklb-forkiverse` project
+  3. Verify `public/_redirects` has `/* /index.html 200` for SPA routing
+  4. Run `npm run build && wrangler pages deploy dist --project-name=jklb-forkiverse`
+  5. Test OAuth flow end-to-end on the live domain (redirect URI auto-registers per origin)
+  6. Update `index.html` OpenGraph URL and `manifest.json` if needed
+
+  **Verify:** Full login → browse → like → award flow works on forkiverse.jklb.social.
+
+---
+
+- [ ] TASK-FV-56: Clean up dead code from removed features
+
+  **Complexity:** Low
+  **Files:** Various
+
+  Remove code for features that were removed from the UI:
+  1. Atmosphere Report component + hook (`AtmosphereReport.tsx`, `useAtmosphereReport.ts`) — button removed from End grid
+  2. Background music hook (`useBackgroundMusic`) — settings UI removed
+  3. Any remaining plyr.fm references
+  4. Clean up unused atmosphere props threaded through App.tsx → AppLayout
+
+  **Verify:** Build clean, no unused imports or dead code warnings.
+
+---
+
+- [ ] TASK-FV-57: Update login language for Mastodon
+
+  **Complexity:** Trivial
+  **Files:** `src/components/LoginModal.tsx`
+
+  The login page still says "internet handle" (leftover from Bluesky). Fix the language:
+  1. Change label to "Your Forkiverse handle"
+  2. Update the helper text parenthetical so users know they don't need to type `@theforkiverse.com`
+  3. Update placeholder text to match
+
+  **Verify:** Login page language makes sense for Mastodon users. No mention of "internet handle."
 
 ---
 
