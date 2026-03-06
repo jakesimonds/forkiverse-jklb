@@ -105,7 +105,8 @@ export function transformEmbed(
   transformAccountFn?: (account: MastodonStatus['account']) => QuotedPost['author'],
 ): PostEmbed | undefined {
   // Images
-  const imageAttachments = status.media_attachments.filter(
+  const attachments = status.media_attachments ?? [];
+  const imageAttachments = attachments.filter(
     (m) => m.type === 'image'
   );
   if (imageAttachments.length > 0) {
@@ -116,7 +117,7 @@ export function transformEmbed(
   }
 
   // Video or GIFv
-  const videoAttachment = status.media_attachments.find(
+  const videoAttachment = attachments.find(
     (m) => m.type === 'video' || m.type === 'gifv'
   );
   if (videoAttachment) {
@@ -127,10 +128,10 @@ export function transformEmbed(
   }
 
   // Quote post (Mastodon 4.x)
-  if (status.quote && transformAccountFn) {
+  if (status.quote && status.quote.account && transformAccountFn) {
     const quotedPost = transformQuotedPost(status.quote, transformAccountFn);
     // If the quoting status also has media, use recordWithMedia
-    const quoteImages = status.media_attachments.filter(
+    const quoteImages = attachments.filter(
       (m) => m.type === 'image'
     );
     if (quoteImages.length > 0) {
