@@ -91,4 +91,10 @@ Updated: 2026-03-07
 
 **Where:** `russAbbot/specs/core/jklb-spec.md` — add implementation note if needed
 
-- [ ] TASK-05
+**Result:** No spec changes needed. The adapter pattern already abstracts the delivery mechanism:
+- `JKLBAuthor.bannerUrl: string | null` works regardless of whether the banner comes embedded in every status (Mastodon's `account.header`) or from a separate profile fetch (Bluesky).
+- The "Null if not available or default/missing" comment already covers Mastodon's `missing.png` sentinel.
+- The `coverPhotos` capability flag is network-agnostic.
+- `russAbbot/` is read-only per build prompt, but no changes were needed anyway.
+
+- [x] TASK-05
