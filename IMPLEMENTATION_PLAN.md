@@ -52,7 +52,7 @@ Updated: 2026-03-07
 
 **Accept:** Cover photos show during Beginning flow for notification authors who have one.
 
-- [ ] TASK-02
+- [x] TASK-02
 
 ---
 
