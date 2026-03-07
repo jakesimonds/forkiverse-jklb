@@ -188,21 +188,21 @@ function App() {
     setActiveLinkIndex(0);
   }, [currentPost?.uri]);
 
-  // Fetch current post author's banner/cover image (not included in feed API)
-  const authorBanner = useAuthorBanner({ authorDid: currentPost?.author.did });
+  // Read current post author's banner/cover image (embedded in each status)
+  const authorBanner = useAuthorBanner({ banner: currentPost?.author.banner });
 
-  // Fetch banner for the current Beginning notification author (follower, quote, reply, mention)
-  const beginningAuthorDid = (() => {
+  // Read banner for the current Beginning notification author (follower, quote, reply, mention)
+  const beginningAuthorBanner = (() => {
     const { stage, currentIndex, items } = beginningState;
     switch (stage) {
-      case 'follower': return items.followers[currentIndex]?.actor.did;
-      case 'quotePost': return items.quotePosts[currentIndex]?.actor.did;
-      case 'reply': return items.replies[currentIndex]?.actor.did;
-      case 'mention': return items.mentions[currentIndex]?.actor.did;
+      case 'follower': return items.followers[currentIndex]?.actor.banner;
+      case 'quotePost': return items.quotePosts[currentIndex]?.actor.banner;
+      case 'reply': return items.replies[currentIndex]?.actor.banner;
+      case 'mention': return items.mentions[currentIndex]?.actor.banner;
       default: return undefined;
     }
   })();
-  const beginningBanner = useAuthorBanner({ authorDid: beginningAuthorDid });
+  const beginningBanner = useAuthorBanner({ banner: beginningAuthorBanner });
 
 
   // End flow state machine: grid → sub-flows → grid

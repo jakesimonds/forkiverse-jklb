@@ -26,6 +26,7 @@ export interface NotificationActor {
   displayName?: string;
   avatar?: string;
   description?: string;
+  banner?: string;
   profileUrl?: string;
 }
 

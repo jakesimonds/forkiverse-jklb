@@ -141,6 +141,8 @@ export function hasUnreadNotifications(newestNotificationTime: string | null): b
 
 // ── Mastodon notification fetch & transform ─────────────────────────
 
+const MISSING_HEADER_PATTERN = /missing\.png/;
+
 function mastodonAccountToActor(account: MastodonAccount): NotificationActor {
   return {
     did: account.id,
@@ -149,6 +151,9 @@ function mastodonAccountToActor(account: MastodonAccount): NotificationActor {
     avatar: account.avatar,
     description: account.note
       ? parseMastodonHTML(account.note).text.trim() || undefined
+      : undefined,
+    banner: account.header && !MISSING_HEADER_PATTERN.test(account.header)
+      ? account.header
       : undefined,
     profileUrl: account.url,
   };
