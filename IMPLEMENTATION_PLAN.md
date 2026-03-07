@@ -66,7 +66,7 @@ Updated: 2026-03-07
 
 **Data source:** `curl https://theforkiverse.com/api/v1/accounts/lookup?acct=Jazone` and grab a status from their timeline
 
-- [ ] TASK-03
+- [x] TASK-03
 
 ---
 
