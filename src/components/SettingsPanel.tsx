@@ -2,16 +2,9 @@
  * SettingsPanel - Settings for Forkiverse JKLB
  *
  * Feed config (algorithm, post count) lives on the Middle card.
- * NOTE: Spec (settings-modal.md) says only 3 settings (Tutorial, Text Size, Music).
- * Code currently has 6 — Award Nomination, Like Chorus, and Cover Photo are not in spec.
  */
 
 import { useSettings } from '../lib/SettingsContext';
-export interface PlayerFMTrack {
-  uri: string;
-  title: string;
-  artist?: string;
-}
 
 /**
  * Toggle Switch Component
@@ -97,98 +90,6 @@ function TextSizeSettings() {
 }
 
 /**
- * Single phase track dropdown
- */
-function PhaseTrackSelect({
-  label,
-  phase,
-  tracks,
-  isLoadingTracks,
-}: {
-  label: string;
-  phase: 'beginning' | 'middle' | 'end';
-  tracks: PlayerFMTrack[];
-  isLoadingTracks: boolean;
-}) {
-  const { settings, updateMusic } = useSettings();
-
-  if (isLoadingTracks) {
-    return (
-      <div>
-        <span className="text-[var(--memphis-text-muted)] text-xs">{label}</span>
-        <select
-          disabled
-          className="w-full bg-[var(--memphis-bg)] border border-[var(--memphis-border)] rounded px-3 py-1.5 text-sm text-[var(--memphis-text-muted)] focus:outline-none opacity-60"
-        >
-          <option>Loading songs...</option>
-        </select>
-      </div>
-    );
-  }
-
-  if (tracks.length === 0) {
-    return null;
-  }
-
-  return (
-    <div>
-      <span className="text-[var(--memphis-text-muted)] text-xs">{label}</span>
-      <select
-        value={settings.music[phase] ?? ''}
-        onChange={(e) => {
-          const val = e.target.value;
-          updateMusic({ [phase]: val === '' ? null : val });
-        }}
-        className="w-full bg-[var(--memphis-bg)] border border-[var(--memphis-border)] rounded px-3 py-1.5 text-sm text-[var(--memphis-text)] focus:border-[var(--memphis-cyan)] focus:outline-none"
-      >
-        <option value="">None</option>
-        {tracks.map((track) => (
-          <option key={track.uri} value={track.uri}>
-            &quot;{track.title}&quot; — {track.artist}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
-/**
- * Background Music Settings (Toggle + Per-phase Song Dropdowns)
- */
-function BackgroundMusicSettings({
-  tracks,
-  isLoadingTracks,
-}: {
-  tracks: PlayerFMTrack[];
-  isLoadingTracks: boolean;
-}) {
-  const { settings, updateMusic } = useSettings();
-
-  return (
-    <div className="space-y-3">
-      <Toggle
-        checked={settings.music.enabled}
-        onChange={(checked) => updateMusic({ enabled: checked })}
-        label="Music (from your plyr.fm likes)"
-      />
-      {settings.music.enabled && (
-        <div className="pl-4 space-y-2">
-          {tracks.length === 0 && !isLoadingTracks ? (
-            <p className="text-[var(--memphis-text-muted)] text-sm">Likes from plyr.fm will appear here</p>
-          ) : (
-            <>
-              <PhaseTrackSelect label="Beginning" phase="beginning" tracks={tracks} isLoadingTracks={isLoadingTracks} />
-              <PhaseTrackSelect label="Middle" phase="middle" tracks={tracks} isLoadingTracks={isLoadingTracks} />
-              <PhaseTrackSelect label="End" phase="end" tracks={tracks} isLoadingTracks={isLoadingTracks} />
-            </>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/**
  * Tutorial Toggle
  */
 function TutorialSettings() {
@@ -207,13 +108,7 @@ function TutorialSettings() {
  * SettingsPanel - Clean, minimal settings UI
  * Feed config (algorithm, post count) is on the Middle card.
  */
-export function SettingsPanel({
-  tracks = [],
-  isLoadingTracks = false,
-}: {
-  tracks?: PlayerFMTrack[];
-  isLoadingTracks?: boolean;
-}) {
+export function SettingsPanel() {
   return (
     <div className="space-y-6">
       {/* 1. Tutorial */}
@@ -221,9 +116,6 @@ export function SettingsPanel({
 
       {/* 2. Text Size */}
       <TextSizeSettings />
-
-      {/* 3. Background Music */}
-      <BackgroundMusicSettings tracks={tracks} isLoadingTracks={isLoadingTracks} />
     </div>
   );
 }

@@ -15,12 +15,19 @@ export function SunsetPage({ onLogBackIn }: SunsetPageProps) {
     <div className="fixed inset-0 flex flex-col items-center justify-center bg-[var(--memphis-bg)]">
       {/* Centered logo with Memphis styling and subtle pulse animation */}
       <div className="text-center animate-pulse">
-        <h1 className="text-6xl md:text-8xl font-bold tracking-widest">
-          <span className="text-[var(--memphis-pink)]">j</span>
-          <span className="text-[var(--memphis-cyan)]">k</span>
-          <span className="text-[var(--memphis-yellow)]">l</span>
-          <span className="text-[var(--memphis-pink)]">b</span>
+        <h1 className="text-5xl md:text-7xl font-bold tracking-widest">
+          <span className="text-[var(--memphis-pink)]">F</span>
+          <span className="text-[var(--memphis-cyan)]">o</span>
+          <span className="text-[var(--memphis-yellow)]">r</span>
+          <span className="text-[var(--memphis-pink)]">k</span>
+          <span className="text-[var(--memphis-cyan)]">i</span>
+          <span className="text-[var(--memphis-yellow)]">v</span>
+          <span className="text-[var(--memphis-pink)]">e</span>
+          <span className="text-[var(--memphis-cyan)]">r</span>
+          <span className="text-[var(--memphis-yellow)]">s</span>
+          <span className="text-[var(--memphis-pink)]">e</span>
         </h1>
+        <p className="text-lg text-[var(--memphis-text-muted)] mt-2 tracking-wide">early beta</p>
       </div>
 
       {/* Decorative Memphis shapes */}

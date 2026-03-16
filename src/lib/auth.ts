@@ -274,3 +274,27 @@ export async function signOutAndClearStorage(): Promise<void> {
 export async function initializeAuth(): Promise<MastodonSession | null> {
   return loadSessionFromStorage();
 }
+
+/**
+ * Process OAuth callback before React renders.
+ * Called from main.tsx with top-level await so by the time React mounts,
+ * the session is already in localStorage. No StrictMode race conditions.
+ */
+export async function processOAuthCallbackBeforeRender(): Promise<MastodonSession | null> {
+  const url = new URL(window.location.href);
+  const code = url.searchParams.get('code');
+  const state = url.searchParams.get('state');
+
+  if (!code || !state) return null;
+
+  // Clean URL immediately
+  window.history.replaceState({}, '', '/');
+
+  try {
+    const session = await handleOAuthCallback(code, state);
+    return session;
+  } catch (err) {
+    console.error('OAuth callback failed:', err);
+    return null;
+  }
+}

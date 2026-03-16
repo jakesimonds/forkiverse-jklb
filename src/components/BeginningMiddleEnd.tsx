@@ -18,8 +18,8 @@ const PHASE_DISPLAY: Record<string, { title: string; subtitle: string; accent: s
     accent: 'var(--memphis-cyan)',  // blue like k
   },
   middle: {
-    title: 'Middle',
-    subtitle: '(create notifications for others)',
+    title: 'Forkiverse',
+    subtitle: '(early beta)',
     accent: 'var(--memphis-pink)',  // pink like l
   },
   end: {

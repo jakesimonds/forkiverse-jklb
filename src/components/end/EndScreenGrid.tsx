@@ -18,7 +18,7 @@ interface EndButtonConfig {
 const END_BUTTONS: EndButtonConfig[] = [
   { id: 'award',      title: 'JKLB Award Nomination', description: 'pick and share your favorite post', accentColor: 'var(--memphis-yellow)' },
   { id: 'stats',      title: 'Stats',                 description: 'see your session numbers' },
-  { id: 'atmosphere', title: 'Atmosphere Report',      description: 'scan the network around you' },
+  { id: 'empty0',     title: '', description: '', isEmpty: true },
   { id: 'clipboard',  title: "Copy '?' posts",         description: 'hotkey ? copies posts so you can ask an LLM about them' },
   { id: 'another',    title: 'Another Session',        description: 'start fresh from the beginning' },
   { id: 'logout',     title: 'Log Out',                description: 'end your session' },

@@ -1,5 +1,6 @@
 // Auth Context for Forkiverse (Mastodon OAuth 2.0)
-// Manages OAuth callback handling, token persistence, and session state.
+// Manages session state and token persistence.
+// OAuth callback is processed in main.tsx BEFORE React renders (avoids StrictMode issues).
 
 import {
   createContext,
@@ -12,7 +13,6 @@ import {
 import type { UserProfile } from '../types';
 import {
   startLogin,
-  handleOAuthCallback,
   verifyToken,
   loadSessionFromStorage,
   signOutAndClearStorage,
@@ -36,16 +36,17 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 interface AuthProviderProps {
   children: ReactNode;
+  /** Session from OAuth callback, processed before React mounted */
+  preAuthSession?: MastodonSession | null;
 }
 
-export function AuthProvider({ children }: AuthProviderProps) {
+export function AuthProvider({ children, preAuthSession }: AuthProviderProps) {
   const [isInitializing, setIsInitializing] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [session, setSession] = useState<MastodonSession | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Convert MastodonAccount to UserProfile
   function accountToProfile(account: { id: string; acct: string; display_name: string; avatar: string; note?: string }): UserProfile {
     return {
       accountId: account.id,
@@ -56,53 +57,26 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
   }
 
-  // On mount: check for OAuth callback, then check for existing session
+  // On mount: verify pre-auth session or load from localStorage
   useEffect(() => {
     let cancelled = false;
 
     async function initialize() {
       try {
-        // Check for OAuth callback (code + state in URL params)
-        const url = new URL(window.location.href);
-        const code = url.searchParams.get('code');
-        const state = url.searchParams.get('state');
+        // Use pre-auth session from callback (already exchanged in main.tsx)
+        // or fall back to localStorage
+        const sessionToVerify = preAuthSession ?? loadSessionFromStorage();
 
-        if (code && state) {
-          // We're returning from Mastodon authorization — exchange code for token
-          const newSession = await handleOAuthCallback(code, state);
-
-          // Clean up URL params
-          url.searchParams.delete('code');
-          url.searchParams.delete('state');
-          window.history.replaceState({}, '', url.pathname + url.hash);
-
+        if (sessionToVerify) {
+          const account = await verifyToken(sessionToVerify.instanceUrl, sessionToVerify.accessToken);
           if (cancelled) return;
-
-          // Verify token and get profile
-          const account = await verifyToken(newSession.instanceUrl, newSession.accessToken);
-          if (cancelled) return;
-
-          setSession(newSession);
+          setSession(sessionToVerify);
           setProfile(accountToProfile(account));
-          setIsInitializing(false);
-          return;
-        }
-
-        // No callback — check for existing session in localStorage
-        const existingSession = loadSessionFromStorage();
-        if (existingSession) {
-          try {
-            const account = await verifyToken(existingSession.instanceUrl, existingSession.accessToken);
-            if (cancelled) return;
-            setSession(existingSession);
-            setProfile(accountToProfile(account));
-          } catch {
-            // Token expired or invalid — clear it
-            await signOutAndClearStorage();
-          }
         }
       } catch (err) {
         if (!cancelled) {
+          // Token expired or verify failed — clear storage
+          await signOutAndClearStorage();
           setError(err instanceof Error ? err.message : 'Authentication failed');
         }
       } finally {
@@ -114,7 +88,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     initialize();
     return () => { cancelled = true; };
-  }, []);
+  }, [preAuthSession]);
 
   const login = useCallback(async (handle: string) => {
     setError(null);
